@@ -1,0 +1,28 @@
+name: "Agentic project validator"
+description: "Lists what the passing tests of an agentic project do not prove, before a release."
+inputs:
+  folder:
+    description: "The project, relative to the workspace"
+    default: "."
+  stop:
+    description: "true: the step fails while something is not proven. false: the report is only shown."
+    default: "false"
+outputs:
+  proven:
+    description: "true only when every criterion is proven and nothing else was found"
+    value: ${{ steps.check.outputs.proven }}
+runs:
+  using: "composite"
+  steps:
+    - id: check
+      shell: bash
+      env:
+        FOLDER: ${{ inputs.folder }}
+        STOP: ${{ inputs.stop }}
+      run: |
+        echo "proven=false" >> "$GITHUB_OUTPUT"
+        code=0
+        python3 "$GITHUB_ACTION_PATH/release_check.py" "$FOLDER" > "$RUNNER_TEMP/release-check.md" || code=$?
+        cat "$RUNNER_TEMP/release-check.md" | tee -a "$GITHUB_STEP_SUMMARY"
+        if [ "$code" = 0 ]; then echo "proven=true" >> "$GITHUB_OUTPUT"; fi
+        if [ "$code" -ge 2 ] || { [ "$code" != 0 ] && [ "$STOP" = "true" ]; }; then exit "$code"; fi

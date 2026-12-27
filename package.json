@@ -1,0 +1,9 @@
+{
+  "name": "agent-release-check",
+  "private": true,
+  "description": "Agentic project validator. The npm scripts are the case contract read by the portfolio site's build.",
+  "scripts": {
+    "test": "python3 -m pytest -q tests",
+    "eval": "python3 eval.py"
+  }
+}

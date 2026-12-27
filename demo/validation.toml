@@ -1,0 +1,42 @@
+# The proofs of an invented supply chain with four agents, for the release named in release.txt.
+
+[intent]
+beneficiary = "the assembly shop"
+benefit = "every machine finds its whole set of 12 subassemblies on the assembly day"
+owner = "the technical owner of the product"
+
+[[criterion]]
+id = "on time"
+statement = "at least 95% of the orders arrive on time"
+serves = "benefit"
+command = "python3 checks.py on_time 0.95"
+
+[[criterion.break]]
+name = "part P12 arrives five days later than planned"
+file = "scenario.json"
+set = "events"
+to = [{ part = "P12", delay = 5 }]
+
+[[criterion]]
+id = "cost"
+statement = "the parts cost at most 1,600,000"
+serves = "risk: the plan becomes too expensive"
+command = "python3 checks.py cost 1600000"
+
+[[criterion.break]]
+name = "the old choice of suppliers comes back"
+file = "release.txt"
+find = "new"
+replace = "old"
+
+[[criterion]]
+id = "complete sets"
+statement = "every machine has all 12 parts on its assembly day"
+serves = "benefit"
+command = "python3 checks.py complete_sets 1"
+
+[[criterion.break]]
+name = "part P12 arrives five days later than planned"
+file = "scenario.json"
+set = "events"
+to = [{ part = "P12", delay = 5 }]
