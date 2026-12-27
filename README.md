@@ -83,7 +83,7 @@ It is free and is one file: [how to use it](docs/how-to-use.md).
 - **Initial request, as first stated:** "Agentic app/repo/project validator"
 - **Clarified benefit:** not a score for a project, but a list of what its passing tests do not prove about the outcome.
 - **How it was clarified:** in conversation, one question at a time, and with the supply chain example.
-- **Long-term satisfaction signal:** OPEN
+- **Long-term satisfaction signal:** fewer and fewer problems are first heard from a client; they are found and solved before the release. For each complaint, one question: did the report show it before? If not, that error is added to the list.
 - **Intent owner:** Serban
 
 **Intent change log:** [docs/intent-log.md](docs/intent-log.md) (explicit changes only)
