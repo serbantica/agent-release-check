@@ -10,6 +10,8 @@ solution:
 actions:
   - label: "Get the validator"
     url: "https://github.com/serbantica/agent-release-check/blob/main/docs/how-to-use.md"
+  - label: "Get the skill"
+    url: "https://github.com/serbantica/agent-release-check/blob/main/docs/skill.md"
 declared_stage: concept
 repo: "https://github.com/serbantica/agent-release-check"
 intent_owner: "Serban (demo); the technical owner of the product at a real client"
@@ -56,7 +58,7 @@ The first run finished in under a second on each of six public projects of other
 
 Nobody outside has used it yet. And we wrote both the tool and the problems planted to test it, so problems invented by someone else may be harder.
 
-The validator is free: [get it and use it, step by step](docs/how-to-use.md).
+The validator is free, and there are two ways to use it. You can [run it yourself](docs/how-to-use.md), or [let your coding agent run it with you](docs/skill.md), as a skill. The skill runs the same program, asks you what must be true for your users, and proposes errors to plant. The numbers above are those of the program: how well the skill asks and proposes is not measured yet.
 
 ## P — Problem: benefit and beneficiary
 
@@ -163,6 +165,7 @@ flowchart LR
 ## O — Only if asked: technical detail
 
 - How to use it, with an example: [docs/how-to-use.md](docs/how-to-use.md)
+- As a skill for Claude Code or Codex: [docs/skill.md](docs/skill.md). It carries a copy of `release_check.py`, and a test keeps the two the same.
 - In a GitHub workflow, the [Action](action.yml) adds the report to the summary. With `stop: "true"` it also stops the workflow while something is not proven:
 
   ```yaml
