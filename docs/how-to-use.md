@@ -1,26 +1,22 @@
-# Try it on your project
+# The validator: what it is and what you do with it
 
-You run one command in your project's folder. In a few seconds you get a list, in plain sentences, of what your tests do not prove.
+## What it is
 
-- **You need:** a computer with your project on it, and Python 3.11 or later. It does not run on a phone, but you can read below what you would get.
-- **The first run only reads.** It starts nothing, changes nothing and sends nothing anywhere.
-- **It is free**, and it is a single file: [release_check.py](../release_check.py).
+The validator is a small program that you run on your computer, on the folder of a project that uses AI agents. You use it before you release a new version. Your tests tell you what works; the validator tells you what those tests do not prove.
 
-## What you get
+It is not an app or a website, and it does not use AI. It is a single free file, [release_check.py](../release_check.py). It does not fix anything and does not decide for you.
 
-This is a shortened first report, from a public project where an AI writes research reports:
+## What you do with it
 
-> **What is not proven**
->
-> - **That the behaviour tests run on every change**: 6 evaluation files were found, but no workflow or script that starts them.
-> - **That the recorded results belong to this version**: 3 of 3 recorded results do not say which version they were made from.
-> - **What the user gains, and who answers for it**: no criterion is tied to a benefit and nobody is named.
->
-> **Settings worth adding**
->
-> - `prompts.py`: a result made with an older version of this prompt no longer proves anything.
+1. **Run it** in your project's folder. You get a list of what is not proven.
+2. **Read the list** and choose the lines that matter for your users.
+3. **Write down what must be true** for them, and one error that would hurt.
+4. **Run it again.** It makes that error on purpose, in a copy of your project, and shows whether your tests notice.
+5. **Decide:** add the missing test, fix the problem, or release knowing the risk.
 
-Each line is a question to answer before the release. Some lines can be wrong, because the first run guesses from file names and contents. Each finding about a file names that file, so you can look.
+Then run it again before every release. The first list takes a few minutes. Step 3 takes longer, because you have to think about what your users need.
+
+**You need** a computer with your project on it, and Python 3.11 or later. It does not run on a phone.
 
 ## Step 1: get the first list
 
@@ -36,9 +32,27 @@ Run it:
 python3 release_check.py
 ```
 
-You can stop here. The list is already useful, and nothing in your project has changed.
+The first run only reads: it starts nothing, changes nothing and sends nothing anywhere. You get a list like this one, shortened, from a public project where an AI writes research reports:
 
-## Step 2: say what must be true
+> **What is not proven**
+>
+> - **That the behaviour tests run on every change**: 6 evaluation files were found, but no workflow or script that starts them.
+> - **That the recorded results belong to this version**: 3 of 3 recorded results do not say which version they were made from.
+> - **What the user gains, and who answers for it**: no criterion is tied to a benefit and nobody is named.
+>
+> **Settings worth adding**
+>
+> - `prompts.py`: a result made with an older version of this prompt no longer proves anything.
+
+## Step 2: read the list
+
+Take each line as a question. In the list above, the first one asks: "Who runs the tests of the AI's answers, and when?" If nobody does, a new version can go out without them.
+
+Some lines can be wrong, because the first run guesses from file names and contents. Most lines name a file, so you can look. Skip what does not matter for your project.
+
+You can stop here, or go on with the lines that worry you.
+
+## Step 3: write down what must be true
 
 ```bash
 python3 release_check.py init
@@ -73,7 +87,7 @@ to = [{ part = "P12", delay = 5 }]
 
 The last part says: pretend that part P12 comes five days late, and see whether the test notices.
 
-## Step 3: try to break the proof
+## Step 4: run it again
 
 ```bash
 python3 release_check.py
@@ -86,7 +100,11 @@ The same command now runs your test, then plants each error in a copy of the pro
 > - **on time: at least 95% of the orders arrive on time** (not proven). It stays green with this error: part P12 arrives five days later than planned.
 > - **complete sets: every machine has all 12 parts on its assembly day** (fails). complete_sets is 68.0%, limit 100.0%.
 
-So "on time" cannot warn you, and the complete sets are already broken. You decide what to do before the release.
+## Step 5: decide
+
+In this example, "on time" cannot warn you, and the complete sets are already broken. So this version should wait until the choice of suppliers is fixed. If you release it anyway, you know what you risk.
+
+Everything proven means only this: your tests noticed the errors that you listed. When a client finds a problem that was not on the list, add it.
 
 From this step on, the tool runs the commands written in `validation.toml`, on your machine. On somebody else's project, read that file first.
 
