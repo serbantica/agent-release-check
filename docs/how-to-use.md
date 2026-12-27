@@ -1,32 +1,31 @@
-# The validator: what it is and what you do with it
+# Get the validator
 
-## What it is
+The validator is a small, free program: a single file that you run on your computer, on the folder of a project that uses AI agents. You use it before you release a new version. Your tests tell you what works; the validator tells you what those tests do not prove.
 
-The validator is a small program that you run on your computer, on the folder of a project that uses AI agents. You use it before you release a new version. Your tests tell you what works; the validator tells you what those tests do not prove.
+You get it once, then you use it before every release:
 
-It is not an app or a website, and it does not use AI. It is a single free file, [release_check.py](../release_check.py). It does not fix anything and does not decide for you.
+1. **Get it:** download the file into your project's folder.
+2. **Run it.** You get a list of what is not proven.
+3. **Read the list** and choose the lines that matter for your users.
+4. **Write down what must be true** for them, and one error that would hurt.
+5. **Run it again.** It makes that error on purpose, in a copy of your project, and shows whether your tests notice.
+6. **Decide:** add the missing test, fix the problem, or release knowing the risk.
 
-## What you do with it
+The validator does not use AI, does not fix anything and does not decide for you. The first list takes a few minutes. Step 4 takes longer, because you have to think about what your users need.
 
-1. **Run it** in your project's folder. You get a list of what is not proven.
-2. **Read the list** and choose the lines that matter for your users.
-3. **Write down what must be true** for them, and one error that would hurt.
-4. **Run it again.** It makes that error on purpose, in a copy of your project, and shows whether your tests notice.
-5. **Decide:** add the missing test, fix the problem, or release knowing the risk.
+## Step 1: get it
 
-Then run it again before every release. The first list takes a few minutes. Step 3 takes longer, because you have to think about what your users need.
+You need a computer with your project on it, and Python 3.11 or later. It does not run on a phone.
 
-**You need** a computer with your project on it, and Python 3.11 or later. It does not run on a phone.
-
-## Step 1: get the first list
-
-Download the file into your project's folder:
+Open a terminal in your project's folder and download the file:
 
 ```bash
 curl -O https://raw.githubusercontent.com/serbantica/agent-release-check/main/release_check.py
 ```
 
-Run it:
+You can also [open the file](../release_check.py) and save it there. There is nothing to install.
+
+## Step 2: run it
 
 ```bash
 python3 release_check.py
@@ -44,7 +43,7 @@ The first run only reads: it starts nothing, changes nothing and sends nothing a
 >
 > - `prompts.py`: a result made with an older version of this prompt no longer proves anything.
 
-## Step 2: read the list
+## Step 3: read the list
 
 Take each line as a question. In the list above, the first one asks: "Who runs the tests of the AI's answers, and when?" If nobody does, a new version can go out without them.
 
@@ -52,7 +51,7 @@ Some lines can be wrong, because the first run guesses from file names and conte
 
 You can stop here, or go on with the lines that worry you.
 
-## Step 3: write down what must be true
+## Step 4: write down what must be true
 
 ```bash
 python3 release_check.py init
@@ -87,7 +86,7 @@ to = [{ part = "P12", delay = 5 }]
 
 The last part says: pretend that part P12 comes five days late, and see whether the test notices.
 
-## Step 4: run it again
+## Step 5: run it again
 
 ```bash
 python3 release_check.py
@@ -102,7 +101,7 @@ The same command now runs your test, then plants each error in a copy of the pro
 
 From this step on, the tool runs the commands written in `validation.toml`, on your machine. On somebody else's project, read that file first.
 
-## Step 5: decide
+## Step 6: decide
 
 In this example, "on time" cannot warn you, and the complete sets are already broken. So this version should wait until the choice of suppliers is fixed. If you release it anyway, you know what you risk.
 
