@@ -1,0 +1,471 @@
+{
+ "note": "Invented data. No real company, supplier or price.",
+ "buffer_days": 2,
+ "machines": [
+  {
+   "id": "M01",
+   "assembly_day": 43
+  },
+  {
+   "id": "M02",
+   "assembly_day": 46
+  },
+  {
+   "id": "M03",
+   "assembly_day": 49
+  },
+  {
+   "id": "M04",
+   "assembly_day": 52
+  },
+  {
+   "id": "M05",
+   "assembly_day": 55
+  },
+  {
+   "id": "M06",
+   "assembly_day": 58
+  },
+  {
+   "id": "M07",
+   "assembly_day": 61
+  },
+  {
+   "id": "M08",
+   "assembly_day": 64
+  },
+  {
+   "id": "M09",
+   "assembly_day": 67
+  },
+  {
+   "id": "M10",
+   "assembly_day": 70
+  },
+  {
+   "id": "M11",
+   "assembly_day": 73
+  },
+  {
+   "id": "M12",
+   "assembly_day": 76
+  },
+  {
+   "id": "M13",
+   "assembly_day": 79
+  },
+  {
+   "id": "M14",
+   "assembly_day": 82
+  },
+  {
+   "id": "M15",
+   "assembly_day": 85
+  },
+  {
+   "id": "M16",
+   "assembly_day": 88
+  },
+  {
+   "id": "M17",
+   "assembly_day": 91
+  },
+  {
+   "id": "M18",
+   "assembly_day": 94
+  },
+  {
+   "id": "M19",
+   "assembly_day": 97
+  },
+  {
+   "id": "M20",
+   "assembly_day": 100
+  },
+  {
+   "id": "M21",
+   "assembly_day": 103
+  },
+  {
+   "id": "M22",
+   "assembly_day": 106
+  },
+  {
+   "id": "M23",
+   "assembly_day": 109
+  },
+  {
+   "id": "M24",
+   "assembly_day": 112
+  },
+  {
+   "id": "M25",
+   "assembly_day": 115
+  }
+ ],
+ "parts": [
+  {
+   "id": "P01",
+   "name": "main frame",
+   "per_machine": 1,
+   "revision": "B"
+  },
+  {
+   "id": "P02",
+   "name": "gearbox",
+   "per_machine": 1,
+   "revision": "B"
+  },
+  {
+   "id": "P03",
+   "name": "drive motor",
+   "per_machine": 4,
+   "revision": "B"
+  },
+  {
+   "id": "P04",
+   "name": "hydraulic unit",
+   "per_machine": 1,
+   "revision": "B"
+  },
+  {
+   "id": "P05",
+   "name": "control cabinet",
+   "per_machine": 1,
+   "revision": "B"
+  },
+  {
+   "id": "P06",
+   "name": "cooling unit",
+   "per_machine": 4,
+   "revision": "B"
+  },
+  {
+   "id": "P07",
+   "name": "spindle",
+   "per_machine": 1,
+   "revision": "B"
+  },
+  {
+   "id": "P08",
+   "name": "tool changer",
+   "per_machine": 1,
+   "revision": "B"
+  },
+  {
+   "id": "P09",
+   "name": "guide rails",
+   "per_machine": 4,
+   "revision": "B"
+  },
+  {
+   "id": "P10",
+   "name": "sensor harness",
+   "per_machine": 1,
+   "revision": "B"
+  },
+  {
+   "id": "P11",
+   "name": "safety enclosure",
+   "per_machine": 1,
+   "revision": "B"
+  },
+  {
+   "id": "P12",
+   "name": "operator panel",
+   "per_machine": 4,
+   "revision": "B"
+  }
+ ],
+ "suppliers": [
+  {
+   "id": "P01-steady",
+   "part": "P01",
+   "price": 2750,
+   "revision": "B",
+   "late_days": 1,
+   "late_every": 8
+  },
+  {
+   "id": "P01-cheap",
+   "part": "P01",
+   "price": 2585,
+   "revision": "B",
+   "late_days": 5,
+   "late_every": 24
+  },
+  {
+   "id": "P01-oldstock",
+   "part": "P01",
+   "price": 1650,
+   "revision": "A",
+   "late_days": 0,
+   "late_every": 1
+  },
+  {
+   "id": "P02-steady",
+   "part": "P02",
+   "price": 4600,
+   "revision": "B",
+   "late_days": 1,
+   "late_every": 8
+  },
+  {
+   "id": "P02-cheap",
+   "part": "P02",
+   "price": 4876,
+   "revision": "B",
+   "late_days": 5,
+   "late_every": 24
+  },
+  {
+   "id": "P02-oldstock",
+   "part": "P02",
+   "price": 2760,
+   "revision": "A",
+   "late_days": 0,
+   "late_every": 1
+  },
+  {
+   "id": "P03-steady",
+   "part": "P03",
+   "price": 2010,
+   "revision": "B",
+   "late_days": 1,
+   "late_every": 8
+  },
+  {
+   "id": "P03-cheap",
+   "part": "P03",
+   "price": 1889,
+   "revision": "B",
+   "late_days": 5,
+   "late_every": 24
+  },
+  {
+   "id": "P03-oldstock",
+   "part": "P03",
+   "price": 1206,
+   "revision": "A",
+   "late_days": 0,
+   "late_every": 1
+  },
+  {
+   "id": "P04-steady",
+   "part": "P04",
+   "price": 3860,
+   "revision": "B",
+   "late_days": 1,
+   "late_every": 8
+  },
+  {
+   "id": "P04-cheap",
+   "part": "P04",
+   "price": 3628,
+   "revision": "B",
+   "late_days": 5,
+   "late_every": 24
+  },
+  {
+   "id": "P04-oldstock",
+   "part": "P04",
+   "price": 2316,
+   "revision": "A",
+   "late_days": 0,
+   "late_every": 1
+  },
+  {
+   "id": "P05-steady",
+   "part": "P05",
+   "price": 1270,
+   "revision": "B",
+   "late_days": 1,
+   "late_every": 8
+  },
+  {
+   "id": "P05-cheap",
+   "part": "P05",
+   "price": 1346,
+   "revision": "B",
+   "late_days": 5,
+   "late_every": 24
+  },
+  {
+   "id": "P05-oldstock",
+   "part": "P05",
+   "price": 762,
+   "revision": "A",
+   "late_days": 0,
+   "late_every": 1
+  },
+  {
+   "id": "P06-steady",
+   "part": "P06",
+   "price": 3120,
+   "revision": "B",
+   "late_days": 1,
+   "late_every": 8
+  },
+  {
+   "id": "P06-cheap",
+   "part": "P06",
+   "price": 2933,
+   "revision": "B",
+   "late_days": 5,
+   "late_every": 24
+  },
+  {
+   "id": "P06-oldstock",
+   "part": "P06",
+   "price": 1872,
+   "revision": "A",
+   "late_days": 0,
+   "late_every": 1
+  },
+  {
+   "id": "P07-steady",
+   "part": "P07",
+   "price": 4970,
+   "revision": "B",
+   "late_days": 1,
+   "late_every": 8
+  },
+  {
+   "id": "P07-cheap",
+   "part": "P07",
+   "price": 4672,
+   "revision": "B",
+   "late_days": 5,
+   "late_every": 24
+  },
+  {
+   "id": "P07-oldstock",
+   "part": "P07",
+   "price": 2982,
+   "revision": "A",
+   "late_days": 0,
+   "late_every": 1
+  },
+  {
+   "id": "P08-steady",
+   "part": "P08",
+   "price": 2380,
+   "revision": "B",
+   "late_days": 1,
+   "late_every": 8
+  },
+  {
+   "id": "P08-cheap",
+   "part": "P08",
+   "price": 2237,
+   "revision": "B",
+   "late_days": 5,
+   "late_every": 24
+  },
+  {
+   "id": "P08-oldstock",
+   "part": "P08",
+   "price": 1428,
+   "revision": "A",
+   "late_days": 0,
+   "late_every": 1
+  },
+  {
+   "id": "P09-steady",
+   "part": "P09",
+   "price": 4230,
+   "revision": "B",
+   "late_days": 1,
+   "late_every": 8
+  },
+  {
+   "id": "P09-cheap",
+   "part": "P09",
+   "price": 4484,
+   "revision": "B",
+   "late_days": 5,
+   "late_every": 24
+  },
+  {
+   "id": "P09-oldstock",
+   "part": "P09",
+   "price": 2538,
+   "revision": "A",
+   "late_days": 0,
+   "late_every": 1
+  },
+  {
+   "id": "P10-steady",
+   "part": "P10",
+   "price": 1640,
+   "revision": "B",
+   "late_days": 1,
+   "late_every": 8
+  },
+  {
+   "id": "P10-cheap",
+   "part": "P10",
+   "price": 1542,
+   "revision": "B",
+   "late_days": 5,
+   "late_every": 24
+  },
+  {
+   "id": "P10-oldstock",
+   "part": "P10",
+   "price": 984,
+   "revision": "A",
+   "late_days": 0,
+   "late_every": 1
+  },
+  {
+   "id": "P11-steady",
+   "part": "P11",
+   "price": 3490,
+   "revision": "B",
+   "late_days": 1,
+   "late_every": 8
+  },
+  {
+   "id": "P11-cheap",
+   "part": "P11",
+   "price": 3281,
+   "revision": "B",
+   "late_days": 5,
+   "late_every": 24
+  },
+  {
+   "id": "P11-oldstock",
+   "part": "P11",
+   "price": 2094,
+   "revision": "A",
+   "late_days": 0,
+   "late_every": 1
+  },
+  {
+   "id": "P12-steady",
+   "part": "P12",
+   "price": 900,
+   "revision": "B",
+   "late_days": 1,
+   "late_every": 8
+  },
+  {
+   "id": "P12-cheap",
+   "part": "P12",
+   "price": 954,
+   "revision": "B",
+   "late_days": 5,
+   "late_every": 24
+  },
+  {
+   "id": "P12-oldstock",
+   "part": "P12",
+   "price": 540,
+   "revision": "A",
+   "late_days": 0,
+   "late_every": 1
+  }
+ ],
+ "events": []
+}

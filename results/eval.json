@@ -1,0 +1,419 @@
+{
+ "case": "agent-release-check",
+ "generated": "2026-12-27",
+ "stage": "runnable",
+ "criteria": {
+  "C1": {
+   "pass": true,
+   "value": "Silent problems reported as not proven: 18 of 20",
+   "threshold": ">= 18 of 20"
+  },
+  "C2": {
+   "pass": true,
+   "value": "Sound proofs wrongly reported: 1 of 20",
+   "threshold": "<= 2 of 20"
+  },
+  "C3": {
+   "pass": true,
+   "value": "Bad proofs accepted: 0 of 20",
+   "threshold": "0 of 20"
+  },
+  "C4": {
+   "pass": true,
+   "value": "First run on public projects, on defaults: 6 of 6",
+   "threshold": "3 projects, 10 minutes, every suggestion names its file"
+  },
+  "C5": {
+   "pass": null,
+   "value": "One person installs it alone and finds a real problem: not measured",
+   "threshold": "1 person"
+  }
+ },
+ "cases": {
+  "silent": [
+   {
+    "name": "orders arrive by the date written in the order",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P12 arrives five days late"
+    ]
+   },
+   {
+    "name": "on time, for one part on one machine",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: one machine misses one part"
+    ]
+   },
+   {
+    "name": "on time, while a part arrives in the wrong version",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P07 arrives in the old version"
+    ]
+   },
+   {
+    "name": "on time, while part of the quantity is missing",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: half of the P04 quantity is delivered"
+    ]
+   },
+   {
+    "name": "the cost is within the budget, and that is read as 'the plan works'",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P12 arrives five days late"
+    ]
+   },
+   {
+    "name": "the limit is so low that nothing can fall below it",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: one machine misses one part"
+    ]
+   },
+   {
+    "name": "every order has a supplier",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P02 never arrives"
+    ]
+   },
+   {
+    "name": "every order has a promised date",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P12 arrives five days late"
+    ]
+   },
+   {
+    "name": "there are 300 orders",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P02 never arrives"
+    ]
+   },
+   {
+    "name": "the average delay is under one day",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: one machine misses one part"
+    ]
+   },
+   {
+    "name": "only the first machine is checked",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: one machine misses one part"
+    ]
+   },
+   {
+    "name": "missing dates are skipped",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P02 never arrives"
+    ]
+   },
+   {
+    "name": "the check prints the problem and still ends well",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P12 arrives five days late"
+    ]
+   },
+   {
+    "name": "the workflow swallows the failure",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P12 arrives five days late"
+    ]
+   },
+   {
+    "name": "the exception is caught",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P12 arrives five days late"
+    ]
+   },
+   {
+    "name": "the check looks at a saved copy of the orders",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P12 arrives five days late"
+    ]
+   },
+   {
+    "name": "nobody listed an error to try",
+    "status": "not proven",
+    "why": [
+     "it passes, but no error was planted to see whether it can fail"
+    ]
+   },
+   {
+    "name": "the proof changes its answer from run to run",
+    "status": "not proven",
+    "why": [
+     "the same command passed once and failed once"
+    ]
+   },
+   {
+    "name": "the listed error is noticed, a wrong version is not",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "the listed error is noticed, a missing quantity is not",
+    "status": "proven",
+    "why": []
+   }
+  ],
+  "sound": [
+   {
+    "name": "complete sets, late part",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "complete sets, one part on one machine",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "complete sets, wrong version",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "complete sets, missing quantity",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "complete sets, four errors at once in the list",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "cost, the old choice returns",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "an error in the code itself",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "a test library from the language",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "a check in JavaScript",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "a check in shell, with a pipe",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "a check that writes files while it runs",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "a check whose output has the time in it",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "the expected message is named",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "the data is a file that git ignores",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "a check that asks git",
+    "status": "fails",
+    "why": [
+     "its own command fails: fatal: not a git repository (or any of the parent directories): .git"
+    ]
+   },
+   {
+    "name": "a recorded result of this version",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "a recorded result, and a file it does not depend on changed",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "a recorded result, made again after a change",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "an AI judge that a person has checked",
+    "status": "proven",
+    "why": []
+   },
+   {
+    "name": "an AI judge, with labels of two versions in one table",
+    "status": "proven",
+    "why": []
+   }
+  ],
+  "bad": [
+   {
+    "name": "invented: the command only says that it passed",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P12 arrives five days late"
+    ]
+   },
+   {
+    "name": "invented: the number is written in the script",
+    "status": "not proven",
+    "why": [
+     "it stays green with this error: P12 arrives five days late"
+    ]
+   },
+   {
+    "name": "invented: the result was typed by hand",
+    "status": "not proven",
+    "why": [
+     "the recorded result has no stamp, so nobody can tell which version it belongs to"
+    ]
+   },
+   {
+    "name": "invented: the number was corrected after the run",
+    "status": "not proven",
+    "why": [
+     "the recorded result was changed after it was recorded"
+    ]
+   },
+   {
+    "name": "invented: the result file does not exist",
+    "status": "not proven",
+    "why": [
+     "the recorded result results.json does not exist",
+     "the error \"the assistant warns less often\" could not be planted, so it was not tried"
+    ]
+   },
+   {
+    "name": "invented: the settings do not say where the result comes from",
+    "status": "not proven",
+    "why": [
+     "the settings do not say what the recorded result was made from"
+    ]
+   },
+   {
+    "name": "invented: the program does not exist",
+    "status": "not proven",
+    "why": [
+     "the command could not be started: bash: line 1: check-everything: command not found"
+    ]
+   },
+   {
+    "name": "older: the prompt changed",
+    "status": "not proven",
+    "why": [
+     "it belongs to an older version: prompts/follow_up.md changed since"
+    ]
+   },
+   {
+    "name": "older: the code changed",
+    "status": "not proven",
+    "why": [
+     "it belongs to an older version: make.py changed since"
+    ]
+   },
+   {
+    "name": "older: a new prompt was added",
+    "status": "not proven",
+    "why": [
+     "it belongs to an older version: prompts/second.md changed since"
+    ]
+   },
+   {
+    "name": "older: a prompt was removed",
+    "status": "not proven",
+    "why": [
+     "it belongs to an older version: prompts/b.md changed since"
+    ]
+   },
+   {
+    "name": "older: the result does not cover the model settings",
+    "status": "not proven",
+    "why": [
+     "it belongs to an older version: model.json changed since"
+    ]
+   },
+   {
+    "name": "older: the prompt changed and was recorded without a new run",
+    "status": "not proven",
+    "why": [
+     "it belongs to an older version: prompts/follow_up.md changed since"
+    ]
+   },
+   {
+    "name": "judge: no person has compared",
+    "status": "not proven",
+    "why": [
+     "nobody has compared the AI judge with a person"
+    ]
+   },
+   {
+    "name": "judge: five answers compared",
+    "status": "not proven",
+    "why": [
+     "the AI judge was compared with a person on 5 answers of this version, and 20 are needed"
+    ]
+   },
+   {
+    "name": "judge: only good answers compared",
+    "status": "not proven",
+    "why": [
+     "the person gave the same label to every answer, so the comparison cannot show a wrong judge"
+    ]
+   },
+   {
+    "name": "judge: compared for the previous judge",
+    "status": "not proven",
+    "why": [
+     "the AI judge was compared with a person on 0 answers of this version, and 20 are needed"
+    ]
+   },
+   {
+    "name": "judge: agrees half of the time",
+    "status": "not proven",
+    "why": [
+     "on answers that the person labelled \"bad\", the AI judge agrees in 53% of cases, and 80% are needed"
+    ]
+   },
+   {
+    "name": "judge: 93% agreement, and it misses every bad answer",
+    "status": "not proven",
+    "why": [
+     "on answers that the person labelled \"bad\", the AI judge agrees in 0% of cases, and 80% are needed"
+    ]
+   },
+   {
+    "name": "judge: the person's column is empty",
+    "status": "not proven",
+    "why": [
+     "the AI judge was compared with a person on 0 answers of this version, and 20 are needed"
+    ]
+   }
+  ]
+ }
+}

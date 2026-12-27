@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  criteria:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: npm run -s test
+      - name: Criteria and stage
+        shell: bash
+        run: |
+          npm run -s eval | tee eval.txt
+          { echo '## Criteria and stage (computed)'; echo '```'; cat eval.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: shown
+        uses: ./
+        with:
+          folder: demo
+      - id: stopped
+        uses: ./
+        continue-on-error: true
+        with:
+          folder: demo
+          stop: "true"
+      - name: The demo is not proven, and it stops the workflow only when asked
+        env:
+          RESULTS: "${{ steps.shown.outputs.proven }} ${{ steps.stopped.outcome }}"
+        run: test "$RESULTS" = "false failure"

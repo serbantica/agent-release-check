@@ -1,0 +1,182 @@
+{
+ "repos": [
+  {
+   "repo": "langchain-ai/open_deep_research",
+   "commit": "1b7d2e80db9faa586165c60e09096dbbfd483a64",
+   "seconds": 0.2,
+   "finished": true,
+   "seen": {
+    "files": 45,
+    "read": 45,
+    "tests": 3,
+    "behaviour_tests": 6,
+    "prompts": 2,
+    "model_files": 10
+   },
+   "suggestions": 4,
+   "with_source": 4,
+   "gaps": [
+    {
+     "what": "That the behaviour tests run on every change",
+     "why": "6 evaluation files were found, but no workflow or script that starts them.",
+     "where": "src/legacy/tests/run_test.py"
+    },
+    {
+     "what": "That the recorded results belong to this version",
+     "why": "3 of 3 recorded results do not say which version they were made from.",
+     "where": "tests/expt_results/deep_research_bench_claude4-sonnet.jsonl"
+    },
+    {
+     "what": "What the user gains, and who answers for it",
+     "why": "There is no validation.toml, so no criterion is tied to a benefit and nobody is named.",
+     "where": null
+    }
+   ]
+  },
+  {
+   "repo": "openai/openai-cs-agents-demo",
+   "commit": "0dc1c8c382e78bad1ac708bbd1ae73505847f9e5",
+   "seconds": 0.1,
+   "finished": true,
+   "seen": {
+    "files": 73,
+    "read": 73,
+    "tests": 12,
+    "behaviour_tests": 1,
+    "prompts": 0,
+    "model_files": 2
+   },
+   "suggestions": 3,
+   "with_source": 3,
+   "gaps": [
+    {
+     "what": "What the user gains, and who answers for it",
+     "why": "There is no validation.toml, so no criterion is tied to a benefit and nobody is named.",
+     "where": null
+    }
+   ]
+  },
+  {
+   "repo": "Aider-AI/aider",
+   "commit": "5dc9490bb35f9729ef2c95d00a19ccd30c26339c",
+   "seconds": 0.2,
+   "finished": true,
+   "seen": {
+    "files": 685,
+    "read": 685,
+    "tests": 54,
+    "behaviour_tests": 10,
+    "prompts": 21,
+    "model_files": 17
+   },
+   "suggestions": 5,
+   "with_source": 5,
+   "gaps": [
+    {
+     "what": "That the behaviour tests run on every change",
+     "why": "10 evaluation files were found, but no workflow or script that starts them.",
+     "where": "benchmark/__init__.py"
+    },
+    {
+     "what": "What the user gains, and who answers for it",
+     "why": "There is no validation.toml, so no criterion is tied to a benefit and nobody is named.",
+     "where": null
+    }
+   ]
+  },
+  {
+   "repo": "assafelovic/gpt-researcher",
+   "commit": "5a97acc4c0b66c6f5036210a5dfb7ccb4771303a",
+   "seconds": 0.6,
+   "finished": true,
+   "seen": {
+    "files": 1072,
+    "read": 1072,
+    "tests": 310,
+    "behaviour_tests": 62,
+    "prompts": 2,
+    "model_files": 46
+   },
+   "suggestions": 5,
+   "with_source": 5,
+   "gaps": [
+    {
+     "what": "That the behaviour tests run on every change",
+     "why": "62 evaluation files were found, but no workflow or script that starts them.",
+     "where": "deep_agents/benchmark.py"
+    },
+    {
+     "what": "That every test can fail",
+     "why": "5 test files were found with no visible check inside.",
+     "where": "tests/test-openai-llm.py"
+    },
+    {
+     "what": "That the recorded results belong to this version",
+     "why": "39 of 39 recorded results do not say which version they were made from.",
+     "where": "deep_agents/benchmark_results/baseline_files_check.json"
+    },
+    {
+     "what": "What the user gains, and who answers for it",
+     "why": "There is no validation.toml, so no criterion is tied to a benefit and nobody is named.",
+     "where": null
+    }
+   ]
+  },
+  {
+   "repo": "microsoft/magentic-ui",
+   "commit": "7904a8396e418295458cc0c8a51000c5e14e73a9",
+   "seconds": 0.2,
+   "finished": true,
+   "seen": {
+    "files": 387,
+    "read": 387,
+    "tests": 70,
+    "behaviour_tests": 0,
+    "prompts": 3,
+    "model_files": 6
+   },
+   "suggestions": 7,
+   "with_source": 7,
+   "gaps": [
+    {
+     "what": "What the agent answers or does",
+     "why": "70 test files check the code. None was recognised as a test of what the agent does with a real model.",
+     "where": "src/magentic_ui/_ai_client.py:6"
+    },
+    {
+     "what": "What the user gains, and who answers for it",
+     "why": "There is no validation.toml, so no criterion is tied to a benefit and nobody is named.",
+     "where": null
+    }
+   ]
+  },
+  {
+   "repo": "SWE-agent/mini-swe-agent",
+   "commit": "eea7bc9f9c5eed05a176203c4eb8734c95d26e1e",
+   "seconds": 0.1,
+   "finished": true,
+   "seen": {
+    "files": 234,
+    "read": 234,
+    "tests": 62,
+    "behaviour_tests": 13,
+    "prompts": 1,
+    "model_files": 7
+   },
+   "suggestions": 3,
+   "with_source": 3,
+   "gaps": [
+    {
+     "what": "That the behaviour tests run on every change",
+     "why": "13 evaluation files were found, but no workflow or script that starts them.",
+     "where": "src/minisweagent/config/benchmarks/__init__.py"
+    },
+    {
+     "what": "What the user gains, and who answers for it",
+     "why": "There is no validation.toml, so no criterion is tied to a benefit and nobody is named.",
+     "where": null
+    }
+   ]
+  }
+ ]
+}
