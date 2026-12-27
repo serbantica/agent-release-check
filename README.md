@@ -14,8 +14,8 @@ declared_stage: concept
 repo: "https://github.com/serbantica/agent-release-check"
 intent_owner: "Serban (demo); the technical owner of the product at a real client"
 publish_check:
-  passed: false
-  date: ""
+    passed: true
+    date: "2026/12/27"
 ---
 
 # New agent release: tests pass. Is the outcome as intended?
