@@ -8,7 +8,7 @@ solution:
   does: "Tries the proof behind a release: it plants errors, and lists first what is not proven."
   agents: "A free tool that runs on your project. The supply chain in the example is simulated, with rules instead of AI models."
 actions:
-  - label: "Get the validator"
+  - label: "Try it on your project"
     url: "https://github.com/serbantica/agent-release-check/blob/main/docs/how-to-use.md"
 declared_stage: concept
 repo: "https://github.com/serbantica/agent-release-check"
@@ -56,7 +56,7 @@ The first run finished in under a second on each of six public projects of other
 
 Nobody outside has used it yet. And we wrote both the tool and the problems planted to test it, so problems invented by someone else may be harder.
 
-It is free and is one file: [how to use it](docs/how-to-use.md).
+It is free. On a computer, you run one command in your project's folder and get a list of what is not proven: [what you get, step by step](docs/how-to-use.md).
 
 ## P — Problem: benefit and beneficiary
 
