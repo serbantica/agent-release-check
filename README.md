@@ -36,7 +36,7 @@ Each assistant did its task, and each number got better. But the numbers measure
 
 ## What we propose
 
-A check that runs before the release and lists what has no proof yet. Tools that score a repository, and tools that test an AI's answers, already exist. What we add is a **validation layer** over the proof itself: it asks whether a green result means what the person thinks it means.
+The **Agentic project validator**: a small program that you run on your project before the release. It lists what has no proof yet. Tools that score a repository, and tools that test an AI's answers, already exist. What we add is a **validation layer** over the proof itself: it asks whether a green result means what the person thinks it means.
 
 1. **Start with the defaults.** The first run needs no setup and starts nothing. It separates the tests of the code from the tests of what the assistants actually do, and shows what nobody checks.
 2. **Try the proof.** The owner lists the errors that would hurt. The tool plants them one at a time, in a copy, and looks whether the test or the number notices. In the example, it delays one of the twelve subassemblies by five days. "On time" stays green, so that number cannot show the problem. It also marks proof that belongs to an older version, and automatic scores that no person has checked.
@@ -56,7 +56,7 @@ The first run finished in under a second on each of six public projects of other
 
 Nobody outside has used it yet. And we wrote both the tool and the problems planted to test it, so problems invented by someone else may be harder.
 
-It is free and is one file: [how to use it](docs/how-to-use.md).
+The validator is free: [get it and use it, step by step](docs/how-to-use.md).
 
 ## P — Problem: benefit and beneficiary
 
