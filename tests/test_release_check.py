@@ -163,6 +163,13 @@ def test_init_writes_settings_that_can_be_read(tmp_path):
     assert "Who the project is for" in {g["what"] for g in rc.check(tmp_path)["gaps"]}
 
 
+def test_the_skill_runs_the_same_program():
+    skill = ROOT / "skills/check-agent-release"
+    assert (skill / "scripts/release_check.py").read_bytes() == (ROOT / "release_check.py").read_bytes(), "copy release_check.py into the skill"
+    head = (skill / "SKILL.md").read_text(encoding="utf-8").split("---")[1]
+    assert "name: check-agent-release\n" in head and len(head) < 1024
+
+
 def test_eval_set_is_complete_and_public_run_is_recorded():
     e = json.loads((ROOT / "results/eval.json").read_text())
     assert {k: len(v) for k, v in e["cases"].items()} == {"silent": 20, "sound": 20, "bad": 20}

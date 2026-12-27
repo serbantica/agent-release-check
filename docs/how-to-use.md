@@ -13,6 +13,8 @@ You get it once, then you use it before every release:
 
 The validator does not use AI, does not fix anything and does not decide for you. The first list takes a few minutes. Step 4 takes longer, because you have to think about what your users need.
 
+You can also [let your coding agent do this with you](skill.md): it runs the same program, asks the questions and writes the settings file.
+
 ## Step 1: get it
 
 You need a computer with your project on it, and Python 3.11 or later. It does not run on a phone.
