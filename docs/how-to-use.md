@@ -100,13 +100,13 @@ The same command now runs your test, then plants each error in a copy of the pro
 > - **on time: at least 95% of the orders arrive on time** (not proven). It stays green with this error: part P12 arrives five days later than planned.
 > - **complete sets: every machine has all 12 parts on its assembly day** (fails). complete_sets is 68.0%, limit 100.0%.
 
+From this step on, the tool runs the commands written in `validation.toml`, on your machine. On somebody else's project, read that file first.
+
 ## Step 5: decide
 
 In this example, "on time" cannot warn you, and the complete sets are already broken. So this version should wait until the choice of suppliers is fixed. If you release it anyway, you know what you risk.
 
 Everything proven means only this: your tests noticed the errors that you listed. When a client finds a problem that was not on the list, add it.
-
-From this step on, the tool runs the commands written in `validation.toml`, on your machine. On somebody else's project, read that file first.
 
 ## If your test calls an AI model
 
