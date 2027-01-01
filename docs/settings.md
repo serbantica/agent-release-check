@@ -1,6 +1,6 @@
 # Settings: validation.toml
 
-`release_check.py init` writes a first version. Every command runs in a copy of the project, with `bash`. On Windows that is the one that comes with Git for Windows.
+`agent-release-check init` writes a first version. Every command runs in a copy of the project, with `bash`. On Windows that is the one that comes with Git for Windows.
 
 | Setting | Meaning |
 |---|---|

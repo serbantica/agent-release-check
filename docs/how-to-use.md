@@ -1,11 +1,11 @@
 # Get the validator
 
-The validator is a small, free program: a single file that you run on your computer, on the folder of a project that uses AI agents. You use it before you release a new version. Your tests tell you what works; the validator tells you what those tests do not prove.
+The validator is a small, free program that you run on your computer, on the folder of a project that uses AI agents. You use it before you release a new version. Your tests tell you what works; the validator tells you what those tests do not prove.
 
-You get it once, then you use it before every release:
+You use it before every release:
 
-1. **Get it:** download the file into your project's folder.
-2. **Run it.** You get a list of what is not proven.
+1. **Get ready:** install uv, once. It is a free tool that starts Python programs.
+2. **Run the validator.** You get a list of what is not proven.
 3. **Read the list** and choose the lines that matter for your users.
 4. **Write down what must be true** for them, and one error that would hurt.
 5. **Run it again.** It makes that error on purpose, in a copy of your project, and shows whether your tests notice.
@@ -15,22 +15,23 @@ The validator does not use AI, does not fix anything and does not decide for you
 
 You can also [let your coding agent do this with you](skill.md): it runs the same program, asks the questions and writes the settings file.
 
-## Step 1: get it
+## Step 1: get ready
 
-You need a computer with your project on it, and Python 3.11 or later. It does not run on a phone.
+You need a computer with your project on it: Linux, macOS or Windows. It does not run on a phone.
 
-Open a terminal in your project's folder and download the file:
+If you do not have uv, [install it](https://docs.astral.sh/uv/getting-started/installation/) with the one command on that page.
 
-```bash
-curl -O https://raw.githubusercontent.com/serbantica/agent-release-check/main/release_check.py
-```
+Without uv, with Python 3.11 or later, there are two other ways:
 
-You can also [open the file](../release_check.py) and save it there. There is nothing to install.
+- `pip install agent-release-check`, and then write `agent-release-check` where you see `uvx agent-release-check` below;
+- save the single file [release_check.py](../release_check.py) in your project, and write `python3 release_check.py` instead.
 
 ## Step 2: run it
 
+Open a terminal in your project's folder:
+
 ```bash
-python3 release_check.py
+uvx agent-release-check
 ```
 
 The first run only reads: it starts nothing, changes nothing and sends nothing anywhere. You get a list like this one, shortened, from a public project where an AI writes research reports:
@@ -56,7 +57,7 @@ You can stop here, or go on with the lines that worry you.
 ## Step 4: write down what must be true
 
 ```bash
-python3 release_check.py init
+uvx agent-release-check init
 ```
 
 This writes a file, `validation.toml`, with what it found in your project. You fill in the rest, by hand:
@@ -91,7 +92,7 @@ The last part says: pretend that part P12 comes five days late, and see whether 
 ## Step 5: run it again
 
 ```bash
-python3 release_check.py
+uvx agent-release-check
 ```
 
 The same command now runs your test, then plants each error in a copy of the project and runs the test again. For the factory, with two criteria:
@@ -101,7 +102,7 @@ The same command now runs your test, then plants each error in a copy of the pro
 > - **on time: at least 95% of the orders arrive on time** (not proven). It stays green with this error: part P12 arrives five days later than planned.
 > - **complete sets: every machine has all 12 parts on its assembly day** (fails). complete_sets is 68.0%, limit 100.0%.
 
-From this step on, the tool runs the commands written in `validation.toml`, on your machine. On somebody else's project, read that file first.
+From this step on, the tool runs the commands written in `validation.toml`, on your machine. On somebody else's project, read that file first. On Windows, these commands need [Git for Windows](https://git-scm.com/download/win).
 
 ## Step 6: decide
 
@@ -114,7 +115,7 @@ Everything proven means only this: your tests noticed the errors that you listed
 Each run costs money, and the tool runs a test three times, and three times more for each planted error. So record the result once, together with the files it was made from:
 
 ```bash
-python3 release_check.py record results/answers.json --from prompts/ agent.py -- "python3 ask_the_model.py"
+uvx agent-release-check record results/answers.json --from prompts/ agent.py -- "python3 ask_the_model.py"
 ```
 
 In `validation.toml`, inside the criterion:
