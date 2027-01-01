@@ -1,4 +1,4 @@
-# Get the validator
+# How to use the validator
 
 The validator is a small, free program that you run on your computer, on the folder of a project that uses AI agents. You use it before you release a new version. Your tests tell you what works; the validator tells you what those tests do not prove.
 
