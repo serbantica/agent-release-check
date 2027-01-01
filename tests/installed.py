@@ -35,9 +35,9 @@ assert d["late"] == 0, "the order is late"
 def main():
     command = [shutil.which(sys.argv[1]) or sys.argv[1], *(str(pathlib.Path(a).resolve()) if pathlib.Path(a).is_file() else a for a in sys.argv[2:])]
 
-    def run(*args, code):
+    def run(*args, code, says=""):
         p = subprocess.run([*command, *args], cwd=root, capture_output=True, text=True, encoding="utf-8")
-        assert p.returncode == code, (args, p.returncode, p.stdout, p.stderr)
+        assert p.returncode == code and says in p.stdout, (args, p.returncode, p.stdout, p.stderr)
         return p.stdout
 
     with tempfile.TemporaryDirectory() as d:
@@ -49,7 +49,7 @@ def main():
         (root / "d.json").write_text(json.dumps({"late": 0, "prefix": prefix}))
         (root / "p.py").write_text(PROOF)
         version = run("--version", code=0).strip()
-        assert "# What is not proven" in run(code=1)
+        run(code=1, says="# What is not proven")
         run("init", code=0)
         assert "TODO" in (root / "validation.toml").read_text(encoding="utf-8")
         (root / "validation.toml").write_text(SETTINGS % PYTHON, encoding="utf-8")
