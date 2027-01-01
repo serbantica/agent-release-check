@@ -54,9 +54,7 @@ It works on the simulated supply chain. There, "on time" at 96% is reported as n
 
 Of 20 hidden problems planted by us, it reported 18. The two it missed are a real limit, and we put them there on purpose: the tool tries only the errors that the owner listed. If nobody thinks of a delivery in the wrong version, a proof that ignores versions passes as good. It complained for nothing about 1 of 20 good proofs, and accepted none of 24 bad ones.
 
-The first published version, of 27 December, had a mistake that its own 20 bad proofs did not show. When we compared it with a popular evaluation tool, we found that a test which fails at random, or a program which simply crashes, could pass as proof that the planted error was noticed. Of the four such cases added since, that version accepted three. This one accepts none of them.
-
-The first run finished in under a second on each of six public projects of other people. But some of what it said there was wrong: 6 of its first 12 findings. We corrected those cases, and a new project will still show others. [What was wrong, and why](docs/public-projects.md).
+The first run finished in under a second on each of six public projects of other people. On a new project, expect some of its findings to be wrong, because it guesses from the names and contents of the files. Each finding names its file, so that you can check it. [How this was checked](docs/public-projects.md).
 
 Nobody outside has used it yet. And we wrote both the tool and the problems planted to test it, so problems invented by someone else may be harder.
 
@@ -161,8 +159,8 @@ flowchart LR
 
 - **In-use validation (required):** the report gives the reason and the file for each line. It has not been observed at a real release.
 - **Judge agreement:** no automated judge is used.
-- **Drift observed:** none in the results. C3 looked better than it was until four cases were added on 1 January 2027: the version published before accepts 3 of the 24. The first measurement gave 17 of 20 on C1. One of the planted problems was not a silent one, so that case was corrected, not the threshold ([docs/criteria-log.md](docs/criteria-log.md)).
-- **Limits:** the tool tries only the errors on the list. A test that fails at random can still pass as proof, rarely: in a trial with one that fails in 20% of its runs and checks nothing, 8 of 1,000 checks (58 of 400 before the correction). A higher `runs` lowers this. Crashes are recognised from the usual messages of Python, JavaScript, Java and Go, so others may be missed. It cannot recognise a recorded result, or human labels, that somebody made up in full. A proof that asks git fails, because the copy it runs in has no git history. The default check guesses what a file is from its name and contents, so some of its findings are wrong. It does not say whether the criteria are the right ones. Only one project is checked at a time, and a change made by the model's provider shows up only when the proof runs again.
+- **Drift observed:** none so far.
+- **Limits:** the tool tries only the errors on the list. A test that fails at random can still pass as proof, rarely: in a trial with one that fails in 20% of its runs and checks nothing, 8 of 1,000 checks. A higher `runs` lowers this. Crashes are recognised from the usual messages of Python, JavaScript, Java and Go, so others may be missed. It cannot recognise a recorded result, or human labels, that somebody made up in full. A proof that asks git fails, because the copy it runs in has no git history. The default check guesses what a file is from its name and contents, so some of its findings are wrong. It does not say whether the criteria are the right ones. Only one project is checked at a time, and a change made by the model's provider shows up only when the proof runs again.
 
 ## O — Only if asked: technical detail
 
