@@ -43,3 +43,30 @@ jobs:
         env:
           RESULTS: "${{ steps.shown.outputs.proven }} ${{ steps.stopped.outcome }}"
         run: test "$RESULTS" = "false failure"
+
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.14"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install build uv pipx -r requirements.txt
+      - run: python -m build
+      - name: Tests
+        run: python -m pytest -q tests
+      - name: Installed with uvx, pipx and pip
+        run: |
+          wheel=$(ls dist/*.whl)
+          python tests/installed.py uvx --from "$wheel" agent-release-check
+          python tests/installed.py pipx run --spec "$wheel" agent-release-check
+          pip install "$wheel"
+          python tests/installed.py agent-release-check

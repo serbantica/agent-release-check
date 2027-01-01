@@ -1,4 +1,5 @@
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -150,6 +151,23 @@ def test_record_needs_a_real_run(tmp_path):
     assert cli("record", "r.json", "--from", "prompt.md", "--", "echo '{}' > r.json; false", cwd=tmp_path).returncode == 2
     assert cli("record", "r.json", "--from", "prompt.md", "--", "echo '{}' > r.json", cwd=tmp_path).returncode == 0
     assert rc.check_record(tmp_path, {"file": "r.json", "made_from": ["prompt.md"]}) == []
+
+
+def test_line_endings_do_not_make_a_result_old(tmp_path):
+    put(tmp_path, {"prompt.md": "a\nb\n", "r.json": "{}"})
+    rc.record(tmp_path, "r.json", ["prompt.md"], "echo '{}' > r.json", 10)
+    (tmp_path / "prompt.md").write_bytes(b"a\r\nb\r\n")
+    assert rc.check_record(tmp_path, {"file": "r.json", "made_from": ["prompt.md"]}) == []
+
+
+def test_the_python_of_a_runner_such_as_uvx_is_not_used_for_the_project(monkeypatch, tmp_path):
+    own = tmp_path / "tool" / ("Scripts" if os.name == "nt" else "bin")
+    monkeypatch.setattr(sys, "prefix", str(tmp_path / "tool"))
+    monkeypatch.setenv("PATH", os.pathsep.join([str(own), str(tmp_path)]))
+    monkeypatch.delenv("VIRTUAL_ENV", raising=False)
+    assert rc.environment()["PATH"] == str(tmp_path)
+    monkeypatch.setenv("VIRTUAL_ENV", str(tmp_path / "tool"))  # the person's own environment stays
+    assert rc.environment()["PATH"].startswith(str(own))
 
 
 # ---- the default check ----

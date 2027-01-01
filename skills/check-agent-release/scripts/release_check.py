@@ -28,6 +28,7 @@ import sys
 import tempfile
 import tomllib
 
+__version__ = "0.1.0"
 CONFIG = "validation.toml"
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "vendor", "dist", "build", "__pycache__", ".next", "target", "site-packages", "third_party"}
 LINKED = {"node_modules", ".venv", "venv"}
@@ -206,7 +207,7 @@ def commands(texts):
         elif n in ("pytest.ini", "pyproject.toml", "setup.cfg", "tox.ini"):
             m = re.search(r"^\[(tool[:.])?pytest", t, re.M)
             if m:
-                out.append((n, "python3 -m pytest -q", line_of(t, m)))
+                out.append((n, ("python" if os.name == "nt" else "python3") + " -m pytest -q", line_of(t, m)))
     return out[:6]
 
 
@@ -233,17 +234,53 @@ def load_config(root):
     return intent, criteria, int(c.get("timeout_seconds", 600)), runs
 
 
+def bash():
+    """On Windows, the bash that comes with Git. The one in System32 starts a Linux machine, where the project's tools are missing."""
+    if os.name != "nt":
+        return "bash"
+    git = shutil.which("git")
+    near = [p / "bin" / "bash.exe" for p in pathlib.Path(git).resolve().parents] if git else []
+    on_path = shutil.which("bash")
+    found = next((p for p in near if p.is_file()), None) or (on_path if on_path and "system32" not in on_path.lower() and "windowsapps" not in on_path.lower() else None)
+    if not found:
+        raise BadConfig("the commands in validation.toml run with bash. On Windows, install Git for Windows, which brings it")
+    return str(found)
+
+
+def environment():
+    """The caller's environment. A runner such as uvx puts its own Python first on the PATH, and the project's commands would then miss the project's packages."""
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    active = env.get("VIRTUAL_ENV")
+    if sys.prefix != sys.base_prefix and not (active and pathlib.Path(active).resolve() == pathlib.Path(sys.prefix).resolve()):
+        own = pathlib.Path(sys.prefix, "Scripts" if os.name == "nt" else "bin").resolve()
+        env["PATH"] = os.pathsep.join(d for d in env.get("PATH", "").split(os.pathsep) if not d or pathlib.Path(d).resolve() != own)
+    return env
+
+
 def start(command, cwd, timeout):
     """(exit code, output). None as the exit code when it had to be stopped."""
-    p = subprocess.Popen(["bash", "-c", command], cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True,
-                         env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    p = subprocess.Popen([bash(), "-c", command], cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True,
+                         env=environment())
     try:
         out, _ = p.communicate(timeout=timeout)
         return p.returncode, out.decode("utf-8", "replace")
     except subprocess.TimeoutExpired:
-        os.killpg(p.pid, signal.SIGKILL)
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
+        else:
+            os.killpg(p.pid, signal.SIGKILL)
         p.communicate()
         return None, ""
+
+
+def link(at, target):
+    try:
+        at.symlink_to(target, target_is_directory=True)
+    except OSError:
+        if os.name != "nt":
+            raise
+        import _winapi  # Windows asks for special rights for a symbolic link, and for none for a junction
+        _winapi.CreateJunction(str(target), str(at))
 
 
 def copy(root, to):
@@ -257,7 +294,7 @@ def copy(root, to):
 
     shutil.copytree(root, to, symlinks=True, ignore=leave_out)
     for d in linked:
-        (to / d.relative_to(root)).symlink_to(d.resolve(), target_is_directory=True)
+        link(to / d.relative_to(root), d.resolve())
 
 
 def inside(root, name):
@@ -288,6 +325,11 @@ def plant(at, b):
     return changed
 
 
+def sha(path):
+    """Line endings do not count: git may change them between Windows and the other systems."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def digest(root, patterns):
     names = files(root)
     out = {}
@@ -295,7 +337,7 @@ def digest(root, patterns):
         hit = [n for n in names if n == p or fnmatch.fnmatch(n, p) or n.startswith(p.rstrip("/") + "/")]
         if not hit:
             raise BadConfig(f"made_from: nothing matches {p}")
-        out |= {n: hashlib.sha256((root / n).read_bytes()).hexdigest() for n in hit}
+        out |= {n: sha(root / n) for n in hit}
     return dict(sorted(out.items()))
 
 
@@ -310,7 +352,7 @@ def record(root, result, patterns, command, timeout):
         raise BadConfig(f"the command did not write {result}, so nothing was recorded")
     if digest(root, patterns) != before:
         raise BadConfig("the files it is made from changed while the command ran")
-    data = {"result_sha256": hashlib.sha256(f.read_bytes()).hexdigest(), "command": command, "made_from": before}
+    data = {"result_sha256": sha(f), "command": command, "made_from": before}
     f.with_name(f.name + ".stamp.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
 
 
@@ -325,7 +367,7 @@ def check_record(root, r):
     if not st.is_file():
         return ["the recorded result has no stamp, so nobody can tell which version it belongs to"]
     s = json.loads(st.read_text(encoding="utf-8"))
-    if s.get("result_sha256") != hashlib.sha256(f.read_bytes()).hexdigest():
+    if s.get("result_sha256") != sha(f):
         return ["the recorded result was changed after it was recorded"]
     now, then = digest(root, r["made_from"]), s.get("made_from", {})
     other = sorted(n for n in set(now) | set(then) if now.get(n) != then.get(n))
@@ -490,9 +532,13 @@ def draft(r):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    name = pathlib.Path(sys.argv[0]).name.removesuffix(".exe")
+    for s in (sys.stdout, sys.stderr):
+        if os.name == "nt" and hasattr(s, "reconfigure"):
+            s.reconfigure(encoding="utf-8")
     if argv[:1] == ["record"]:
         if "--" not in argv or "--from" not in argv[:argv.index("--")] or argv.index("--from") != 2:
-            print("use: release_check.py record <result> --from <files...> -- <command>", file=sys.stderr)
+            print(f"use: {name} record <result> --from <files...> -- <command>", file=sys.stderr)
             return 2
         cut = argv.index("--")
         command = argv[cut + 1] if len(argv) == cut + 2 else shlex.join(argv[cut + 1:])
@@ -504,8 +550,9 @@ def main(argv=None):
         print(f"recorded {argv[1]}")
         return 0
     init = argv[:1] == ["init"]
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(prog=name, description=__doc__.replace("release_check.py", name), formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("folder", nargs="?", default=".")
+    p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--json", action="store_true", help="print the report as JSON")
     o = p.parse_args(argv[1:] if init else argv)
     root = pathlib.Path(o.folder).resolve()
