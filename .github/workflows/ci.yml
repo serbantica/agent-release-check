@@ -63,15 +63,19 @@ jobs:
       - run: python -m build
       - name: Tests
         run: python -m pytest -q tests
-      - name: Python's folders as on a normal computer  # GitHub lets everyone write there, and pipx refuses such a Python
+      - name: Python's folders as on a normal computer  # GitHub lets everyone write there, and in its own pipx folder, and pipx refuses both
         if: runner.os != 'Windows'
         run: |
           at=$(python -c "import os, sys; print(os.path.realpath(sys.executable))")
           while [ "$at" != / ]; do sudo chmod go-w "$at"; at=$(dirname "$at"); done
       - name: Installed with uvx, pipx and pip
+        env:
+          PIPX_HOME: ${{ runner.temp }}/pipx
         run: |
           wheel=$(ls dist/*.whl)
           python tests/installed.py uvx --from "$wheel" agent-release-check
           python tests/installed.py pipx run --spec "$wheel" agent-release-check
+          python -m venv own
+          source own/bin/activate || source own/Scripts/activate
           pip install "$wheel"
           python tests/installed.py agent-release-check
