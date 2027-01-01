@@ -58,7 +58,7 @@ The first run finished in under a second on each of six public projects of other
 
 Nobody outside has used it yet. And we wrote both the tool and the problems planted to test it, so problems invented by someone else may be harder.
 
-The validator is free, and there are two ways to use it. You can [run it yourself](docs/how-to-use.md), or [let your coding agent run it with you](docs/skill.md), as a skill. The skill runs the same program, asks you what must be true for your users, and proposes errors to plant. The numbers above are those of the program: how well the skill asks and proposes is not measured yet.
+The validator is free, and there are two ways to use it. You can [run it yourself](docs/how-to-use.md) with one command, `uvx agent-release-check`, or [let your coding agent run it with you](docs/skill.md), as a skill. The skill runs the same program, asks you what must be true for your users, and proposes errors to plant. The numbers above are those of the program: how well the skill asks and proposes is not measured yet.
 
 ## P — Problem: benefit and beneficiary
 
@@ -166,10 +166,11 @@ flowchart LR
 
 - How to use it, with an example: [docs/how-to-use.md](docs/how-to-use.md)
 - As a skill for Claude Code or Codex: [docs/skill.md](docs/skill.md). It carries a copy of `release_check.py`, and a test keeps the two the same.
+- The package on PyPI: [agent-release-check](https://pypi.org/project/agent-release-check/). CI installs it on Linux, macOS and Windows
 - In a GitHub workflow, the [Action](action.yml) adds the report to the summary. With `stop: "true"` it also stops the workflow while something is not proven:
 
   ```yaml
-  - uses: serbantica/agent-release-check@main
+  - uses: serbantica/agent-release-check@v0.1.0
     with:
       stop: "true"
   ```
