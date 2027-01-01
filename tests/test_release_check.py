@@ -107,6 +107,37 @@ def test_a_crash_is_not_a_noticed_error_when_a_message_is_expected(tmp_path):
     assert rc.check_criterion(tmp_path, {"id": "x", "command": "python3 p.py", "break": [b]}, 10)["breaks"][0]["result"] == "other failure"
 
 
+def crit(command, **b):
+    return {"id": "x", "command": command, "break": [{"name": "e", "file": "d.json", "set": "n", **b}]}
+
+
+def test_a_crash_is_not_confirmed_until_a_message_is_expected(tmp_path):
+    put(tmp_path, {"d.json": '{"n": 1}', "p.py": "import json\nprint(json.load(open('d.json'))['n'] + 1)\n"})
+    r = rc.check_criterion(tmp_path, crit("python3 p.py", to="late"), 10)
+    assert r["status"] == "not proven" and r["breaks"][0]["result"] == "not confirmed" and "TypeError" in r["why"][0]
+    assert rc.check_criterion(tmp_path, crit("python3 p.py", to="late", expect="TypeError"), 10)["status"] == "proven"
+
+
+@pytest.mark.parametrize("check", ["assert n == 1", "if n != 1: raise ValueError('late')", "if n != 1: raise SystemExit('KeyError is handled, and n is late')"])
+def test_a_check_that_fails_on_purpose_is_no_crash(tmp_path, check):
+    put(tmp_path, {"d.json": '{"n": 1}', "p.py": f"import json\nprint('KeyError: handled')\nn = json.load(open('d.json'))['n']\n{check}\n"})
+    r = rc.check_criterion(tmp_path, crit("python3 p.py", to=2), 10)
+    assert r["status"] == "proven" and r["breaks"][0]["said"]
+
+
+def test_a_failure_in_only_some_runs_is_not_noticing(tmp_path):
+    put(tmp_path, {"d.json": '{"n": 1}', "p.sh": "echo x >> ../count; test $(wc -l < ../count) != 4\n"})
+    assert rc.check_criterion(tmp_path, crit("bash p.sh", to=2), 10)["breaks"][0]["result"] == "unstable"
+
+
+def test_runs_can_be_set_and_never_below_two(tmp_path):
+    put(tmp_path, {"validation.toml": "runs = 5\n"})
+    assert rc.load_config(tmp_path)[3] == 5
+    put(tmp_path, {"validation.toml": "runs = 1\n"})
+    with pytest.raises(rc.BadConfig):
+        rc.load_config(tmp_path)
+
+
 def test_a_command_that_hangs_is_stopped(tmp_path):
     r = rc.check_criterion(tmp_path, {"id": "x", "command": "sleep 30 & sleep 30"}, 1)
     assert r["status"] == "not proven" and "did not finish" in r["why"][0]
@@ -154,10 +185,22 @@ def test_false_alarms_seen_on_public_projects(tmp_path):
     assert rc.look(tmp_path)["seen"]["behaviour_tests"] == 1
 
 
+@pytest.mark.parametrize("tail, warns", [
+    ("tests:\n  - vars: {a: 1}\n", True), ("tests:\n- vars: {a: 1}\n# assert later\n", True),
+    ("tests:\n  - vars: {a: 1}\n    assert: [{type: is-json}]\n", False), ("defaultTest:\n  assert: [{type: is-json}]\ntests:\n  - vars: {a: 1}\n", False),
+    ("tests: file://t.csv\n", False), ("tests:\n  - file://t.yaml\n", False), ("tests:\n  - vars: {a: 1}\ndefaultTest: file://d.yaml\n", False),
+])
+def test_promptfoo_settings_are_an_evaluation_and_not_a_prompt(tmp_path, tail, warns):
+    put(tmp_path, {"promptfooconfig.yaml": "prompts: ['x {{a}}']\nproviders: [echo]\n" + tail})
+    r = rc.look(tmp_path)
+    assert (r["seen"]["prompts"], r["seen"]["behaviour_tests"]) == (0, 1)
+    assert ("That the evaluation can fail" in {g["what"] for g in r["gaps"]}) == warns
+
+
 def test_init_writes_settings_that_can_be_read(tmp_path):
     put(tmp_path, {"package.json": '{"scripts": {"test": "x \\"y\\""}}', "README.md": 'It must never say "yes" \\ to a refund.\n'})
     assert cli("init", tmp_path).returncode == 0
-    intent, criteria, _ = rc.load_config(tmp_path)
+    intent, criteria, *_ = rc.load_config(tmp_path)
     assert criteria[0]["command"] == "npm run test" and 'say "yes"' in criteria[0]["statement"]
     assert cli("init", tmp_path).returncode == 2
     assert "Who the project is for" in {g["what"] for g in rc.check(tmp_path)["gaps"]}
@@ -172,5 +215,5 @@ def test_the_skill_runs_the_same_program():
 
 def test_eval_set_is_complete_and_public_run_is_recorded():
     e = json.loads((ROOT / "results/eval.json").read_text())
-    assert {k: len(v) for k, v in e["cases"].items()} == {"silent": 20, "sound": 20, "bad": 20}
+    assert {k: len(v) for k, v in e["cases"].items()} == {"silent": 20, "sound": 20, "bad": 24}
     assert e["stage"] == "runnable" and e["criteria"]["C5"]["pass"] is None

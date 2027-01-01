@@ -7,7 +7,8 @@
                                             runs the command that makes a result, and ties the result to the files it was made from
 
 With validation.toml, each criterion has a command that is its proof. The check runs it, then plants the errors that you listed,
-one at a time, in a copy of the project. A proof that stays green while the error is there proves nothing.
+one at a time, in a copy of the project. A proof that stays green while the error is there proves nothing. Everything runs several
+times, because a proof that fails at random can look as if it noticed an error.
 
 Exit code: 0 everything is proven, 1 something is not proven or fails, 2 the project or the settings cannot be read.
 """
@@ -31,6 +32,7 @@ CONFIG = "validation.toml"
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "vendor", "dist", "build", "__pycache__", ".next", "target", "site-packages", "third_party"}
 LINKED = {"node_modules", ".venv", "venv"}
 MAX_BYTES, MAX_FILES = 400_000, 20_000
+RUNS = 3  # of the command as it is, and again with each planted error
 JUDGE_DEFAULTS = {"min_sample": 20, "min_agreement": 0.8}  # a choice, not a standard; set your own in validation.toml
 
 
@@ -66,7 +68,7 @@ TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|spec)/|(^|/)test_[^/]+$|[._-](te
 EVAL_FILE = re.compile(r"(^|/)(evals?|evaluations?|benchmarks?)(/|[._-])|[._-]evals?\.[a-z]+$|promptfoo", re.I)
 MODEL_USE = re.compile(r"\b(import|from|require\(|using)\W+['\"]?@?(anthropic|openai|google\.generativeai|google-genai|mistralai|cohere|ollama|litellm|langchain\w*|langgraph|crewai|autogen\w*|llama_index|pydantic_ai|semantic_kernel|ai-sdk|smolagents|dspy)\b"
                        r"|\b(claude-(opus|sonnet|haiku|fable|\d)[\w.-]*|gpt-[345][\w.-]*|gemini-[\d][\w.-]*|mistral-(large|small|medium)[\w.-]*|llama-?[234][\w.-]*)", re.I)
-PROMPT_FILE = re.compile(r"(^|/)[^/]*(prompt|instructions)[^/]*\.(md|txt|ya?ml|json|j2|jinja2?|py|ts|js)$|(^|/)SKILL\.md$", re.I)
+PROMPT_FILE = re.compile(r"(^|/)(?![^/]*promptfoo)[^/]*(prompt|instructions)[^/]*\.(md|txt|ya?ml|json|j2|jinja2?|py|ts|js)$|(^|/)SKILL\.md$", re.I)
 EVAL_LIB = re.compile(r"\b(deepeval|ragas|inspect_ai|promptfoo|langsmith|braintrust|trulens|openevals|agentevals)\b", re.I)
 ASSERTS = re.compile(r"def test_\w*import|\bassert|\bexpect\s*\(|\.should\b|\bt\.(Error|Fatal|Fail)|\brequire\.\w+\(|\.fail\(|\braises\b|\bverify\(|pytest\.fail|\bpanic!|XCTAssert", re.I)
 SKIPPED = re.compile(r"^\s*@(pytest\.mark\.skip\b|unittest\.skip\b|Disabled\b|Ignore\b)|^\s*(it|test|describe)\.skip\s*\(|^\s*xit\s*\(|^\s*t\.Skip\(", re.M)
@@ -77,6 +79,10 @@ JUDGE = re.compile(r"\b(llm[_ -]?(as[_ -]?a[_ -]?)?judge|judge[_ -]?(model|promp
 HUMAN = re.compile(r"\b(human|owner|expert|manual)[_ -]?(labels?|labell?ed|ratings?|agreement|annotations?|review(ed)?)\b|\bkappa\b|inter-?(rater|annotator)", re.I)
 RESULT_FILE = re.compile(r"(^|/)([^/]*[_-])?(results?|runs|reports?)/([^/]+/)?[^/]+\.(json|jsonl|csv)$|(^|/)[^/]*(eval|benchmark)[-_]?(results?|report)[^/]*\.(json|jsonl|csv)$", re.I)
 VERSIONED = re.compile(r"\"?(commit|sha|sha256|fingerprint|git_?rev|revision|made_from|prompt_hash)\"?\s*[:=,]", re.I)
+PROMPTFOO = re.compile(r"(^|/)[^/]*promptfooconfig[^/]*\.ya?ml$", re.I)
+# Errors of the program itself. ValueError, RuntimeError and a plain Error are left out: a check may raise them on purpose.
+CRASH = re.compile(r"^(?:E\s+)?(?:Uncaught )?(?:[\w.]+\.)?(?:(?:Syntax|Indentation|Name|Type|Attribute|Key|Index|Import|ModuleNotFound|UnboundLocal|ZeroDivision|FileNotFound|JSONDecode|UnicodeDecode|Recursion|Reference|Range)Error"
+                   r"|NullPointerException|ClassCastException|IndexOutOfBoundsException)(?=\s*(?::|\[|$)).*$|^panic: runtime error.*$|^.*Segmentation fault.*$", re.M)
 CRITERIA = re.compile(r"\b(acceptance criteria|success criteria|must (not|never|always)|at (least|most) \d|no more than \d)", re.I)
 
 
@@ -140,6 +146,9 @@ def look(root):
     empty = [n for n in tests if "conftest" not in n and texts[n].strip() and not ASSERTS.search(texts[n]) and re.search(r"def test_|\b(it|test)\s*\(|func Test", texts[n])]
     if empty:
         gap("That every test can fail", f"{some(empty, 'test file was', 'test files were')} found with no visible check inside.", empty[0])
+    unchecked = [n for n in evals if PROMPTFOO.search(n) and no_assertion(texts[n])]
+    if unchecked:
+        gap("That the evaluation can fail", "its tests have no assertion, and promptfoo passes a test that has none.", unchecked[0])
     skipped = [n for n in tests + evals if SKIPPED.search(texts[n])]
     if skipped:
         gap("What the skipped tests would show", f"{some(skipped, 'test file skips', 'test files skip')} some tests.", first(SKIPPED, texts, skipped))
@@ -167,6 +176,15 @@ def look(root):
             break
     gap("What the user gains, and who answers for it", f"There is no {CONFIG}, so no criterion is tied to a benefit and nobody is named.", None)
     return {"mode": "defaults", "seen": {"files": len(names), "read": len(texts), "tests": len(tests), "behaviour_tests": len(evals), "prompts": len(prompts), "model_files": len(model)}, "criteria": [], "gaps": gaps, "suggestions": suggest}
+
+
+def no_assertion(config):
+    """True when a promptfoo configuration lists its tests in the file itself and none of them, nor the default, checks anything."""
+    t = re.sub(r"(?m)(^|\s)#.*$", "", config)
+    tests = re.search(r"^tests\s*:\s*$(.*?)(?=^[A-Za-z]|\Z)", t, re.M | re.S)
+    if not tests or not re.search(r"^\s*-\s*\w+\s*:", tests.group(1), re.M):
+        return False
+    return not re.search(r"\bassert|__expected|\$ref|^\s*<<|^(redteam|scenarios|extends)\s*:|^defaultTest\s*:\s*\S", t, re.M) and not re.search(r"^\s*-\s*['\"]?(\w+://|[\w./*-]+\.\w+\s*$)", tests.group(1), re.M)
 
 
 def commands(texts):
@@ -209,7 +227,10 @@ def load_config(root):
     ids = [x.get("id") for x in criteria]
     if None in ids or len(set(ids)) != len(ids):
         raise BadConfig(f"{CONFIG}: every criterion needs its own id")
-    return intent, criteria, int(c.get("timeout_seconds", 600))
+    runs = c.get("runs", RUNS)
+    if type(runs) is not int or runs < 2:
+        raise BadConfig(f"{CONFIG}: runs has to be a whole number, 2 or more")
+    return intent, criteria, int(c.get("timeout_seconds", 600)), runs
 
 
 def start(command, cwd, timeout):
@@ -332,7 +353,34 @@ def check_judge(root, j):
     return []
 
 
-def check_criterion(root, c, timeout):
+def last_line(out):
+    lines = [x.strip() for x in re.sub(r"\x1b\[[\d;]*m", "", out).split("\n") if x.strip()]
+    return lines[-1][:160] if lines else ""
+
+
+def crash(out, clean):
+    """The line that says the program itself broke, or None. A failed assertion, or a line that is also there without the error, is no crash."""
+    if "AssertionError" in out:
+        return None
+    return next((m.group(0).strip()[:160] for m in CRASH.finditer(re.sub(r"\x1b\[[\d;]*m", "", out)) if m.group(0) not in clean), None)
+
+
+def try_error(c, b, at, timeout, runs, clean):
+    """Runs the proof where the error is planted: (result, reason not to accept it, what the command said)."""
+    name = b["name"]
+    for i in range(runs):
+        code, out = start(c["command"], at, timeout)
+        if code == 0:
+            return ("not noticed", f"it stays green with this error: {name}", None) if i == 0 else ("unstable", f"with the error \"{name}\" it failed in one run and passed in another, so it may fail at random", None)
+        if code is None or code in (126, 127) or (b.get("expect") and b["expect"].lower() not in out.lower()):
+            return "other failure", f"with the error \"{name}\" the command fails for another reason", last_line(out)
+        broke = None if b.get("expect") else crash(out, clean)
+        if broke or (code >= 128 and not b.get("expect")):
+            return "not confirmed", f"with the error \"{name}\" the command crashed ({broke or f'exit code {code}'}), which does not show that it checks for it. If that is how it should notice it, add `expect`", broke
+    return "noticed", None, last_line(out)
+
+
+def check_criterion(root, c, timeout, runs=RUNS):
     """One criterion: proven, not proven (with the reasons) or fails."""
     row = {"id": c["id"], "statement": c.get("statement", ""), "serves": c.get("serves", ""), "breaks": [], "why": []}
 
@@ -349,15 +397,17 @@ def check_criterion(root, c, timeout):
         clean = pathlib.Path(d) / "clean"
         copy(root, clean)
         codes = []
-        for _ in range(2):  # twice, because a proof that changes its answer cannot be read
+        for _ in range(runs):  # a proof that changes its answer cannot be read
             code, out = start(c["command"], clean, timeout)
             codes.append(code)
+            if code is None or (code == 0) != (codes[0] == 0):
+                break
         if None in codes:
             return end("not proven", f"the command did not finish in {timeout} seconds")
         if set(codes) & {126, 127}:
             return end("not proven", "the command could not be started: " + (out.strip().split("\n")[-1][:160] or "not found"))
-        if (codes[0] == 0) != (codes[1] == 0):
-            return end("not proven", "the same command passed once and failed once")
+        if (codes[0] == 0) != (codes[-1] == 0):
+            return end("not proven", "the same command passed in one run and failed in another")
         if codes[0] != 0:
             return end("fails", "its own command fails: " + out.strip().split("\n")[-1][:200])
         if not c.get("break"):
@@ -371,16 +421,10 @@ def check_criterion(root, c, timeout):
             except (KeyError, IndexError, ValueError, TypeError, AttributeError):
                 changed = False
             if not changed:
-                result, why = "not planted", f"the error \"{name}\" could not be planted, so it was not tried"
+                result, why, said = "not planted", f"the error \"{name}\" could not be planted, so it was not tried", None
             else:
-                code, out = start(c["command"], at, timeout)
-                if code == 0:
-                    result, why = "not noticed", f"it stays green with this error: {name}"
-                elif code is None or code in (126, 127) or (b.get("expect") and b["expect"].lower() not in out.lower()):
-                    result, why = "other failure", f"with the error \"{name}\" the command fails for another reason"
-                else:
-                    result, why = "noticed", None
-            row["breaks"].append({"name": name, "result": result})
+                result, why, said = try_error(c, {**b, "name": name}, at, timeout, runs, out)
+            row["breaks"].append({"name": name, "result": result, "said": said})
             if why:
                 row["why"].append(why)
             shutil.rmtree(at, ignore_errors=True)
@@ -389,9 +433,9 @@ def check_criterion(root, c, timeout):
 
 def check(root):
     root = pathlib.Path(root)
-    intent, criteria, timeout = load_config(root)
+    intent, criteria, timeout, runs = load_config(root)
     report = look(root)
-    rows = [check_criterion(root, c, timeout) for c in criteria]
+    rows = [check_criterion(root, c, timeout, runs) for c in criteria]
     gaps = [g for g in report["gaps"] if g["what"] not in ("What the user gains, and who answers for it", "That this is an agentic project")]
     for key, what in (("beneficiary", "Who the project is for"), ("benefit", "What they gain"), ("owner", "Who may change the intent")):
         if not str(intent.get(key, "")).strip() or "TODO" in str(intent[key]):
@@ -421,7 +465,10 @@ def text(r):
         out.append("Nothing was found by this check. It looks only at the criteria and errors that you listed.")
     ok = [c for c in r["criteria"] if c["status"] == "proven"]
     if ok:
-        out += ["", "# What is proven", ""] + [f"- **{c['id']}: {c['statement']}**: passes, and noticed {len(c['breaks'])} of {len(c['breaks'])} planted errors" for c in ok]
+        out += ["", "# What is proven", ""]
+        for c in ok:
+            out.append(f"- **{c['id']}: {c['statement']}**: passes, and noticed {len(c['breaks'])} of {len(c['breaks'])} planted errors")
+            out += [f"  - {b['name']}: " + (f"the command said \"{b['said']}\"" if b["said"] else "the command failed without a message") for b in c["breaks"]]
     if r["suggestions"]:
         out += ["", "# Settings worth adding", ""] + [f"- `{s['setting']}`: {s['value']}" + ("" if s["where"] == s["value"] else f" ({s['where']})") + f". Why: {s['why']}." for s in r["suggestions"]]
     s = r["seen"]

@@ -111,7 +111,7 @@ Everything proven means only this: your tests noticed the errors that you listed
 
 ## If your test calls an AI model
 
-Each run costs money, and the tool runs a test at least twice. So record the result once, together with the files it was made from:
+Each run costs money, and the tool runs a test three times, and three times more for each planted error. So record the result once, together with the files it was made from:
 
 ```bash
 python3 release_check.py record results/answers.json --from prompts/ agent.py -- "python3 ask_the_model.py"

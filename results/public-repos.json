@@ -87,7 +87,7 @@
   {
    "repo": "assafelovic/gpt-researcher",
    "commit": "5a97acc4c0b66c6f5036210a5dfb7ccb4771303a",
-   "seconds": 0.6,
+   "seconds": 0.7,
    "finished": true,
    "seen": {
     "files": 1072,
@@ -125,7 +125,7 @@
   {
    "repo": "microsoft/magentic-ui",
    "commit": "7904a8396e418295458cc0c8a51000c5e14e73a9",
-   "seconds": 0.2,
+   "seconds": 0.3,
    "finished": true,
    "seen": {
     "files": 387,
@@ -153,7 +153,7 @@
   {
    "repo": "SWE-agent/mini-swe-agent",
    "commit": "eea7bc9f9c5eed05a176203c4eb8734c95d26e1e",
-   "seconds": 0.1,
+   "seconds": 0.2,
    "finished": true,
    "seen": {
     "files": 234,

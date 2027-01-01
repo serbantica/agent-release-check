@@ -26,10 +26,10 @@ You help the person who approves the release. The script finds and tries the pro
    - Which command shows it? Look for an existing test first. If there is none, say so. That is a finding too. Do not write a test unless they ask.
    - Who may change these answers later?
 4. **Propose the errors to plant.** Give three to five for each criterion, in plain words, each from a different cause. Look above all for errors that would leave the numbers looking fine: something late, missing, in the wrong version or quantity, counted twice, or old data taken as new. Ask which ones would hurt and what is missing. Then run `CHECK init PROJECT` and fill in `validation.toml` with what was confirmed. Leave no TODO. Show the file, and wait for a yes.
-5. **Before you run the commands,** show each `command` from `validation.toml`. They run on this computer, in a copy of the project, twice and then once more for each planted error. The copy does not protect what is outside the project. Ask first if a command:
+5. **Before you run the commands,** show each `command` from `validation.toml`. They run on this computer, in a copy of the project, three times and then three times more for each planted error. The copy does not protect what is outside the project. Ask first if a command:
    - calls a paid AI model. Then the result should be recorded once: `CHECK record <result> --from <files> -- "<command>"`, and the criterion should read the recorded file;
    - writes to a database, sends messages, or changes anything outside the project.
-6. **Run `CHECK PROJECT`** and show the report. Exit code 1 means that something is not proven or fails. It is a result, not a crash.
+6. **Run `CHECK PROJECT`** and show the report. Exit code 1 means that something is not proven or fails. It is a result, not a crash. Under "What is proven", read what the command said about each planted error, and point out any that failed for another reason.
 7. **For each line that is not proven or fails,** give the choices: add the missing test, fix the problem, or release knowing the risk. Name the user who would feel it. If everything is proven, say what that means: the tests noticed the errors on the list, and nothing more.
 
 End with the open lines and who decides on each. Suggest that they keep `validation.toml` in the project and run the check before every release.

@@ -1,4 +1,4 @@
-"""The 60 cases behind C1, C2 and C3. Each one is the demo supply chain with one criterion and, where needed, a few extra files.
+"""The 64 cases behind C1, C2 and C3. Each one is the demo supply chain with one criterion and, where needed, a few extra files.
 
 A case: name, criterion (as in validation.toml), files to write first, commands to run before the check.
 "rc" in a command stands for release_check.py. The expected status is the same inside a group:
@@ -94,6 +94,11 @@ SOUND = [
     case("an AI judge, with labels of two versions in one table", "python3 read.py", [less], {**BASE, "labels.csv": GOOD + "".join("v0,bad,good\n" for _ in range(30))}, [RECORD], record=REC, judge={"labels": "labels.csv", "version": "v1"}),
 ]
 
+# Fails at every n-th run, whatever the data says. The count is kept next to the copies, so it goes on from one copy to the next.
+def nth(n):
+    return f"import pathlib, sys\nf = pathlib.Path('../count')\ni = int(f.read_text()) + 1 if f.exists() else 1\nf.write_text(str(i))\nsys.exit(i % {n} == 0)\n"
+
+
 # ---- C3: proof that must not be accepted ----
 FAKE = {**BASE, "results.json": '{"warned": 20, "of": 20}'}
 ok = dict(record=REC)
@@ -122,4 +127,9 @@ BAD = [
     case("judge: agrees half of the time", "python3 read.py", [less], {**BASE, "labels.csv": labels([("good", "good", 8), ("good", "bad", 7), ("bad", "bad", 8), ("bad", "good", 7)])}, [RECORD], **J),
     case("judge: 93% agreement, and it misses every bad answer", "python3 read.py", [less], {**BASE, "labels.csv": labels([("good", "good", 28), ("bad", "good", 2)])}, [RECORD], **J),
     case("judge: the person's column is empty", "python3 read.py", [less], {**BASE, "labels.csv": labels([("", "good", 30)])}, [RECORD], **J),
+    # a failure that has nothing to do with the planted error
+    case("unstable: fails at every third run, and reads nothing", "python3 p.py", [late], {"p.py": nth(3)}),
+    case("unstable: fails at every fourth run, and reads nothing", "python3 p.py", [late], {"p.py": nth(4)}),
+    case("crash: an average without any check, over a date that is now a word", "python3 p.py", [{"name": "a date that is not a number", "file": "scenario.json", "set": "events", "to": [{"part": "P12", "delay": "late"}]}], {"p.py": py("print(sum(o['arrives'] for o in orders) / len(orders))")}),
+    case("crash: the program no longer starts", "node p.js", [{"name": "the limit is removed", "file": "p.js", "find": "const limit = 2;", "replace": ""}], {"p.js": "const limit = 2;\nconsole.log('limit', limit);\n"}),
 ]

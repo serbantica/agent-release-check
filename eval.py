@@ -43,7 +43,8 @@ def main():
     groups = {"silent": cases.SILENT, "sound": cases.SOUND, "bad": cases.BAD}
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         rows = {g: list(pool.map(run, [g] * len(cs), cs)) for g, cs in groups.items()}
-    assert all(len(r) == 20 for r in rows.values())
+    bad = len(rows["bad"])
+    assert [len(r) for r in rows.values()] == [20, 20, 24]
     caught = sum(r["status"] == "not proven" for r in rows["silent"])
     needless = sum(r["status"] != "proven" for r in rows["sound"])
     accepted = sum(r["status"] == "proven" for r in rows["bad"])
@@ -52,7 +53,7 @@ def main():
     crit = [
         {"id": "C1", "name": "Silent problems reported as not proven", "threshold": ">= 18 of 20", "result": f"{caught} of 20", "pass": caught >= 18},
         {"id": "C2", "name": "Sound proofs wrongly reported", "threshold": "<= 2 of 20", "result": f"{needless} of 20", "pass": needless <= 2},
-        {"id": "C3", "name": "Bad proofs accepted", "threshold": "0 of 20", "result": f"{accepted} of 20", "pass": accepted == 0},
+        {"id": "C3", "name": "Bad proofs accepted", "threshold": "0", "result": f"{accepted} of {bad}", "pass": accepted == 0},
     ]
     if pub:
         good = sum(r["seconds"] <= 600 and r["finished"] and r["suggestions"] > 0 and r["suggestions"] == r["with_source"] for r in pub["repos"])
