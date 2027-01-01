@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-release-check"
+description = "Before you release a project with AI agents: lists what its passing tests do not prove, by planting errors and looking whether the tests notice."
+readme = "docs/pypi.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Serban Tica" }]
+keywords = ["ai-agents", "evals", "mutation-testing", "release", "testing", "validation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+]
+dynamic = ["version"]
+
+[project.scripts]
+agent-release-check = "release_check:main"
+
+[project.urls]
+Documentation = "https://github.com/serbantica/agent-release-check/blob/main/docs/how-to-use.md"
+Source = "https://github.com/serbantica/agent-release-check"
+Issues = "https://github.com/serbantica/agent-release-check/issues"
+Case = "https://serbantica.github.io/cases/agent-release-check/"
+
+[tool.setuptools]
+py-modules = ["release_check"]
+
+[tool.setuptools.dynamic]
+version = { attr = "release_check.__version__" }
