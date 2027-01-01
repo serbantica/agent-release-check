@@ -33,7 +33,7 @@ assert d["late"] == 0, "the order is late"
 
 
 def main():
-    command = [shutil.which(sys.argv[1]) or sys.argv[1], *sys.argv[2:]]
+    command = [shutil.which(sys.argv[1]) or sys.argv[1], *(str(pathlib.Path(a).resolve()) if pathlib.Path(a).is_file() else a for a in sys.argv[2:])]
 
     def run(*args, code):
         p = subprocess.run([*command, *args], cwd=root, capture_output=True, text=True, encoding="utf-8")
