@@ -1,6 +1,6 @@
 {
  "case": "agent-release-check",
- "generated": "2026-12-27",
+ "generated": "2027-01-01",
  "stage": "runnable",
  "criteria": {
   "C1": {
@@ -15,8 +15,8 @@
   },
   "C3": {
    "pass": true,
-   "value": "Bad proofs accepted: 0 of 20",
-   "threshold": "0 of 20"
+   "value": "Bad proofs accepted: 0 of 24",
+   "threshold": "0"
   },
   "C4": {
    "pass": true,
@@ -154,7 +154,7 @@
     "name": "the proof changes its answer from run to run",
     "status": "not proven",
     "why": [
-     "the same command passed once and failed once"
+     "the same command passed in one run and failed in another"
     ]
    },
    {
@@ -412,6 +412,34 @@
     "status": "not proven",
     "why": [
      "the AI judge was compared with a person on 0 answers of this version, and 20 are needed"
+    ]
+   },
+   {
+    "name": "unstable: fails at every third run, and reads nothing",
+    "status": "not proven",
+    "why": [
+     "the same command passed in one run and failed in another"
+    ]
+   },
+   {
+    "name": "unstable: fails at every fourth run, and reads nothing",
+    "status": "not proven",
+    "why": [
+     "with the error \"P12 arrives five days late\" it failed in one run and passed in another, so it may fail at random"
+    ]
+   },
+   {
+    "name": "crash: an average without any check, over a date that is now a word",
+    "status": "not proven",
+    "why": [
+     "with the error \"a date that is not a number\" the command crashed (TypeError: unsupported operand type(s) for +: 'int' and 'str'), which does not show that it checks for it. If that is how it should notice it, add `expect`"
+    ]
+   },
+   {
+    "name": "crash: the program no longer starts",
+    "status": "not proven",
+    "why": [
+     "with the error \"the limit is removed\" the command crashed (ReferenceError: limit is not defined), which does not show that it checks for it. If that is how it should notice it, add `expect`"
     ]
    }
   ]

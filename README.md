@@ -52,7 +52,9 @@ C1, C2, C4 and C5 measure the product: how many hidden problems it finds, how of
 
 It works on the simulated supply chain. There, "on time" at 96% is reported as not proven. A check of the complete sets shows what the new version did: only 68% of the machines have all twelve parts on the day, against 100% before.
 
-Of 20 hidden problems planted by us, it reported 18. The two it missed are a real limit, and we put them there on purpose: the tool tries only the errors that the owner listed. If nobody thinks of a delivery in the wrong version, a proof that ignores versions passes as good. It complained for nothing about 1 of 20 good proofs, and accepted none of 20 bad ones.
+Of 20 hidden problems planted by us, it reported 18. The two it missed are a real limit, and we put them there on purpose: the tool tries only the errors that the owner listed. If nobody thinks of a delivery in the wrong version, a proof that ignores versions passes as good. It complained for nothing about 1 of 20 good proofs, and accepted none of 24 bad ones.
+
+The first published version, of 27 December, had a mistake that its own 20 bad proofs did not show. When we compared it with a popular evaluation tool, we found that a test which fails at random, or a program which simply crashes, could pass as proof that the planted error was noticed. Of the four such cases added since, that version accepted three. This one accepts none of them.
 
 The first run finished in under a second on each of six public projects of other people. But some of what it said there was wrong: 6 of its first 12 findings. We corrected those cases, and a new project will still show others. [What was wrong, and why](docs/public-projects.md).
 
@@ -96,7 +98,7 @@ The validator is free, and there are two ways to use it. You can [run it yoursel
 |---|---|---|---|---|---|
 | C1 | Silent problems, planted in the simulated project, that are reported as "not proven" | They see what is not proven | At least 18 of 20 | On every change | The report opens with them, and names the error that went unnoticed |
 | C2 | Good proofs that are wrongly reported | Risk: a report full of false alarms is ignored | At most 2 of 20 | On every change | Each line gives its reason, so that a person can check it |
-| C3 | Bad proofs that are accepted: invented, from an older version, or scored by an AI judge nobody checked | Risk: a "proven" that hides something | 0 of 20 | On every change | The report names what is missing or which file changed since |
+| C3 | Bad proofs that are accepted: invented, from an older version, scored by an AI judge nobody checked, or failing for a reason that is not the planted error | Risk: a "proven" that hides something | 0 (of 24) | On every change | The report names what is missing or which file changed since |
 | C4 | The first run on public projects of other people, on the defaults | Risk: the setup is too complex at the start | 3 projects, at most 10 minutes each, and every suggested setting names its file | At each release | The report itself |
 | C5 | One person installs it without our help and finds a real problem in their own project | Before the release, instead of hearing it from a client | 1 person | Not in CI | Asked directly |
 
@@ -122,7 +124,7 @@ flowchart LR
 |---|---|---|---|
 | Default check | Finds tests, evaluations, prompts and model calls, and what is missing between them | no | Rules over file names and contents |
 | Criteria, proofs and errors | Say what the product is for and how that is shown | yes | Yours, in `validation.toml` |
-| Trial | Runs each proof twice, then once for each planted error | no | `release_check.py` |
+| Trial | Runs each proof three times, then three times for each planted error | no | `release_check.py` |
 | Record | Ties a result to the prompts, code and model settings it was made from | no | `release_check.py record` |
 
 ### Decision
@@ -153,14 +155,14 @@ flowchart LR
 |---|---|---|---|
 | C1 | At least 18 of 20 | 18 of 20 | CI |
 | C2 | At most 2 of 20 | 1 of 20 | CI |
-| C3 | 0 of 20 | 0 of 20 | CI |
+| C3 | 0 | 0 of 24 | CI |
 | C4 | 3 projects | 6 of 6 projects, under one second each | `results/public-repos.json` |
 | C5 | 1 person | Not measured | |
 
 - **In-use validation (required):** the report gives the reason and the file for each line. It has not been observed at a real release.
 - **Judge agreement:** no automated judge is used.
-- **Drift observed:** none so far. The first measurement gave 17 of 20 on C1. One of the planted problems was not a silent one, so that case was corrected, not the threshold ([docs/criteria-log.md](docs/criteria-log.md)).
-- **Limits:** the tool tries only the errors on the list. It cannot recognise a recorded result, or human labels, that somebody made up in full. A proof that asks git fails, because the copy it runs in has no git history. The default check guesses what a file is from its name and contents, so some of its findings are wrong. It does not say whether the criteria are the right ones. Only one project is checked at a time, and a change made by the model's provider shows up only when the proof runs again.
+- **Drift observed:** none in the results. C3 looked better than it was until four cases were added on 1 January 2027: the version published before accepts 3 of the 24. The first measurement gave 17 of 20 on C1. One of the planted problems was not a silent one, so that case was corrected, not the threshold ([docs/criteria-log.md](docs/criteria-log.md)).
+- **Limits:** the tool tries only the errors on the list. A test that fails at random can still pass as proof, rarely: in a trial with one that fails in 20% of its runs and checks nothing, 8 of 1,000 checks (58 of 400 before the correction). A higher `runs` lowers this. Crashes are recognised from the usual messages of Python, JavaScript, Java and Go, so others may be missed. It cannot recognise a recorded result, or human labels, that somebody made up in full. A proof that asks git fails, because the copy it runs in has no git history. The default check guesses what a file is from its name and contents, so some of its findings are wrong. It does not say whether the criteria are the right ones. Only one project is checked at a time, and a change made by the model's provider shows up only when the proof runs again.
 
 ## O — Only if asked: technical detail
 
@@ -178,7 +180,7 @@ flowchart LR
 - Settings: [docs/settings.md](docs/settings.md)
 - How to run: `npm run test`, `npm run eval`
 - Tests: `tests/`
-- Evals and thresholds: `eval.py`, the 60 cases in `evalset/cases.py`, results in `results/eval.json`
+- Evals and thresholds: `eval.py`, the 64 cases in `evalset/cases.py`, results in `results/eval.json`
 - C4: `evalset/public_repos.py` fetches fixed versions of six public projects and only reads them
 - Data: invented, written by `demo/make_scenario.py`
 - License: MIT for the code, CC BY-NC 4.0 for the text
