@@ -45,7 +45,8 @@ def main():
         (root / "node_modules").mkdir(parents=True)
         (root / "node_modules/keep.txt").write_text("x")
         (root / "agent.py").write_text("import openai\n")
-        prefix = subprocess.run([PYTHON, "-c", "import sys; print(sys.prefix)"], capture_output=True, text=True, check=True).stdout.strip()
+        # the full path, because Windows looks next to the running Python before it looks on the PATH
+        prefix = subprocess.run([shutil.which(PYTHON), "-c", "import sys; print(sys.prefix)"], capture_output=True, text=True, check=True).stdout.strip()
         (root / "d.json").write_text(json.dumps({"late": 0, "prefix": prefix}))
         (root / "p.py").write_text(PROOF)
         version = run("--version", code=0).strip()
