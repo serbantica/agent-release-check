@@ -2,9 +2,15 @@
 
 The validator is a small, free program that you run on your computer, on the folder of a project that uses AI agents. You use it before you release a new version. Your tests tell you what works; the validator tells you what those tests do not prove.
 
+In your project's folder, this one command starts it:
+
+```bash
+uvx agent-release-check
+```
+
 You use it before every release:
 
-1. **Get ready:** install uv, once. It is a free tool that starts Python programs.
+1. **Install uv,** once. It is the small, free program behind the `uvx` command.
 2. **Run the validator.** You get a list of what is not proven.
 3. **Read the list** and choose the lines that matter for your users.
 4. **Write down what must be true** for them, and one error that would hurt.
@@ -15,16 +21,13 @@ The validator does not use AI, does not fix anything and does not decide for you
 
 You can also [let your coding agent do this with you](skill.md): it runs the same program, asks the questions and writes the settings file.
 
-## Step 1: get ready
+## Step 1: install uv
 
 You need a computer with your project on it: Linux, macOS or Windows. It does not run on a phone.
 
-If you do not have uv, [install it](https://docs.astral.sh/uv/getting-started/installation/) with the one command on that page.
+Follow [uv's installation page](https://docs.astral.sh/uv/getting-started/installation/): it is one command for each system. You do not install the validator itself, because `uvx` downloads it when you run it.
 
-Without uv, with Python 3.11 or later, there are two other ways:
-
-- `pip install agent-release-check`, and then write `agent-release-check` where you see `uvx agent-release-check` below;
-- save the single file [release_check.py](../release_check.py) in your project, and write `python3 release_check.py` instead.
+Would you rather not use uv? See [Without uv](#without-uv).
 
 ## Step 2: run it
 
@@ -131,6 +134,17 @@ If an AI judge gives the scores, add a table where a person rated the same answe
 ```toml
 judge = { labels = "labels.csv", version = "v2" }
 ```
+
+## Without uv
+
+If you have Python 3.11 or later, install the validator with pip and run it by its name:
+
+```bash
+pip install agent-release-check
+agent-release-check
+```
+
+The rest of this page stays the same, without `uvx` in front.
 
 ## More
 
