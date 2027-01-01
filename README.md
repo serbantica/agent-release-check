@@ -7,6 +7,9 @@ solution:
   need: "New agent release: is the outcome as intended?"
   does: "Tries the proof behind a release: it plants errors, and lists first what is not proven."
   agents: "A free tool that runs on your project. The supply chain in the example is simulated, with rules instead of AI models."
+command:
+  run: "uvx agent-release-check"
+  note: "Run it in your project's folder. It is free, and the first run only reads your files. It needs [uv](https://docs.astral.sh/uv/getting-started/installation/), a small program you install once."
 actions:
   - label: "Get the validator"
     url: "https://github.com/serbantica/agent-release-check/blob/main/docs/how-to-use.md"
