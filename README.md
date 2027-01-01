@@ -4,14 +4,14 @@ summary: "Before a new version of an AI product goes out, the person who approve
 thread: "multi-agent-flows"
 sector: "Manufacturing supply chain"
 solution:
-  need: "New agent release: is the outcome as intended?"
+  need: "New agent release: tests pass. Is the outcome as intended?"
   does: "Tries the proof behind a release: it plants errors, and lists first what is not proven."
-  agents: "A free tool that runs on your project. The supply chain in the example is simulated, with rules instead of AI models."
+  agents: "A free tool that you run on your project with one command. The supply chain in the example is simulated, with rules instead of AI models."
 command:
   run: "uvx agent-release-check"
   note: "Run it in your project's folder. It is free, and the first run only reads your files. It needs [uv](https://docs.astral.sh/uv/getting-started/installation/), a small program you install once."
 actions:
-  - label: "Get the validator"
+  - label: "How to use it"
     url: "https://github.com/serbantica/agent-release-check/blob/main/docs/how-to-use.md"
   - label: "Get the skill"
     url: "https://github.com/serbantica/agent-release-check/blob/main/docs/skill.md"
@@ -43,7 +43,7 @@ Each assistant did its task, and each number got better. But the numbers measure
 
 The **Agentic project validator**: a small program that you run on your project before the release. It lists what has no proof yet. Tools that score a repository, and tools that test an AI's answers, already exist. What we add is a **validation layer** over the proof itself: it asks whether a green result means what the person thinks it means.
 
-1. **Start with the defaults.** The first run needs no setup and starts nothing. It separates the tests of the code from the tests of what the assistants actually do, and shows what nobody checks.
+1. **Start with the defaults.** The first run needs no settings and starts nothing. It separates the tests of the code from the tests of what the assistants actually do, and shows what nobody checks.
 2. **Try the proof.** The owner lists the errors that would hurt. The tool plants them one at a time, in a copy, and looks whether the test or the number notices. In the example, it delays one of the twelve subassemblies by five days. "On time" stays green, so that number cannot show the problem. It also marks proof that belongs to an older version, and automatic scores that no person has checked.
 3. **Suggest the next settings.** The report names the settings worth adding for this project and the file each one comes from, so that the setup grows only where it helps.
 
@@ -61,7 +61,7 @@ The first run finished in under a second on each of six public projects of other
 
 Nobody outside has used it yet. And we wrote both the tool and the problems planted to test it, so problems invented by someone else may be harder.
 
-The validator is free, and there are two ways to use it. You can [run it yourself](docs/how-to-use.md) with one command, `uvx agent-release-check`, or [let your coding agent run it with you](docs/skill.md), as a skill. The skill runs the same program, asks you what must be true for your users, and proposes errors to plant. The numbers above are those of the program: how well the skill asks and proposes is not measured yet.
+There are two ways to use it. You can [run it yourself](docs/how-to-use.md), or [let your coding agent run it with you](docs/skill.md), as a skill. The skill runs the same program, asks you what must be true for your users, and proposes errors to plant. The numbers above are those of the program: how well the skill asks and proposes is not measured yet.
 
 ## P — Problem: benefit and beneficiary
 
@@ -145,7 +145,7 @@ flowchart LR
 
 - **What I need from you:** access to the repository, the person who answers for the product, and a few problems that reached your clients.
 - **What you get:** the settings file with your criteria, the errors worth planting, and the check in your workflow.
-- **Real or simulated in this case:** the tool is real and runs on any project. The supply chain is simulated: its four assistants follow fixed rules, and no AI model runs. What it finds in a system with real models is not measured.
+- **Real or simulated in this case:** the tool is real and runs on your own project. The supply chain is simulated: its four assistants follow fixed rules, and no AI model runs. What it finds in a system with real models is not measured.
 
 ## R — Result
 
